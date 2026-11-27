@@ -95,7 +95,7 @@ export function encodeAddressParam(addresses: BuildingAddress[]): string {
 
 /**
  * Decode a route param back into address pairs. Tolerant: returns `[]` for any
- * missing / malformed / non-array payload so the view can show "Nicht gefunden".
+ * missing / malformed / non-array payload so the view can show "Keine Daten vorhanden".
  */
 export function decodeAddressParam(param: string | undefined | null): BuildingAddress[] {
     if (!param) {

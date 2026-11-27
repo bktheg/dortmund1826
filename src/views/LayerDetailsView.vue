@@ -213,12 +213,12 @@ function eigentuemerLine(b: Gebaeude): string {
                         </template>
                         <template v-else>
                             <h1>{{ entry.label }}</h1>
-                            <h2>Nicht gefunden</h2>
+                            <p>Keine Daten vorhanden</p>
                         </template>
                     </section>
                 </template>
                 <template v-else>
-                    <h2>Nicht gefunden</h2>
+                    <p>Keine Daten vorhanden</p>
                 </template>
             </template>
         </div>

@@ -91,7 +91,7 @@ describe('LayerDetailsView', () => {
         expect(wrapper.text()).toContain('Eigentümer: Stadt Dortmund E*')
         expect(wrapper.text()).toContain('Wienand, Fritz')
         expect(wrapper.text()).toContain('Magistrat')
-        expect(wrapper.text()).not.toContain('Nicht gefunden')
+        expect(wrapper.text()).not.toContain('Keine Daten vorhanden')
     })
 
     it('matches the building by cleaned house number', async () => {
@@ -154,7 +154,7 @@ describe('LayerDetailsView', () => {
 
         expect(wrapper.text()).toContain('Südwall 13-17')
         expect(wrapper.text()).toContain('Krause')
-        expect(wrapper.text()).not.toContain('Nicht gefunden')
+        expect(wrapper.text()).not.toContain('Keine Daten vorhanden')
     })
 
     it('renders a ranged entry once when several URL addresses overlap it (dedupe)', async () => {
@@ -173,8 +173,8 @@ describe('LayerDetailsView', () => {
         const blocks = wrapper.findAll('.address-block')
         expect(blocks).toHaveLength(1)
         expect(blocks[0].text()).toContain('Südwall 13-19')
-        // The fully-deduped second address contributes no "Nicht gefunden".
-        expect(wrapper.text()).not.toContain('Nicht gefunden')
+        // The fully-deduped second address contributes no "Keine Daten vorhanden".
+        expect(wrapper.text()).not.toContain('Keine Daten vorhanden')
     })
 
     it('keeps a distinct second match while deduping the shared ranged entry', async () => {
@@ -198,7 +198,7 @@ describe('LayerDetailsView', () => {
         expect(blocks[0].text()).toContain('Südwall 13-19')
         expect(blocks[1].text()).toContain('Südwall 17')
         expect(wrapper.text()).toContain('Vogel')
-        expect(wrapper.text()).not.toContain('Nicht gefunden')
+        expect(wrapper.text()).not.toContain('Keine Daten vorhanden')
     })
 
     it('keeps same house numbers on different streets distinct', async () => {
@@ -221,7 +221,7 @@ describe('LayerDetailsView', () => {
         expect(wrapper.text()).toContain('Lindenstraße 7')
     })
 
-    it('shows "Nicht gefunden" for an address whose house number is missing, keeping other blocks', async () => {
+    it('shows "Keine Daten vorhanden" for an address whose house number is missing, keeping other blocks', async () => {
         mockAxios(sampleExport)
 
         const wrapper = await mountAt('vector-do1914', [
@@ -231,10 +231,10 @@ describe('LayerDetailsView', () => {
 
         expect(wrapper.text()).toContain('Südwall 7')
         expect(wrapper.text()).toContain('Südwall 999')
-        expect(wrapper.text()).toContain('Nicht gefunden')
+        expect(wrapper.text()).toContain('Keine Daten vorhanden')
     })
 
-    it('shows "Nicht gefunden" when the address param is invalid', async () => {
+    it('shows "Keine Daten vorhanden" when the address param is invalid', async () => {
         const router = createRouter({
             history: createMemoryHistory(),
             routes: [
@@ -246,7 +246,7 @@ describe('LayerDetailsView', () => {
         const wrapper = mount(LayerDetailsView, { global: { plugins: [router], provide: { emitter: makeEmitter() } } })
         await flushPromises()
 
-        expect(wrapper.text()).toContain('Nicht gefunden')
+        expect(wrapper.text()).toContain('Keine Daten vorhanden')
         expect(byStreetCalls()).toBe(0)
     })
 
