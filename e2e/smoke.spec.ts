@@ -19,6 +19,13 @@ test('home loads with nav menu', async ({ page }) => {
     await expect(page.locator('nav#menu a', { hasText: 'Suche' })).toBeVisible()
 })
 
+test('admin start URL lands on home', async ({ page }) => {
+    await page.goto('/g/hoerde')
+    await expect(page).toHaveURL(url => url.pathname === '/', { timeout: 10000 })
+    await expect(page.locator('nav#menu a', { hasText: 'Suche' })).toBeVisible()
+    await expect(page.locator('#contentview')).toHaveCount(0)
+})
+
 test('search returns results for "somborn"', async ({ page }) => {
     await page.goto('/search/lage/somborn')
     // Wait for at least one result — data loads async after mount + 200ms debounce

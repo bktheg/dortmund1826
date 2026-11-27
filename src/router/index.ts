@@ -55,6 +55,11 @@ const router = createRouter({
       component: () => import('../views/LayerDetailsView.vue')
     },
     {
+      path: '/:typ([a-z])/:id',
+      name: 'admin-start',
+      component: () => import('../views/AdminStartView.vue')
+    },
+    {
       path: '/:pathMatch(.*)*',
       name: 'not-found',
       component: () => import('../views/NotFoundView.vue')
