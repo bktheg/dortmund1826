@@ -1,5 +1,5 @@
 <script lang="ts">
-import { ref } from 'vue'
+import { ref, nextTick } from 'vue'
 import router from '@/router';
 import type mapboxgl from 'mapbox-gl'
 import { usePreviewStore } from '@/stores/previewStore'
@@ -149,12 +149,12 @@ export default {
             if( target.location.length > 2 ) {
                 const loc = target.location as number[][];
                 const latlng = [loc[0], loc[2]];
-                this.map.fitBounds(latlng);
+                this.fitBoundsAfterLayout(latlng);
             }
             else if( Array.isArray(target.location[0]) ) {
                 const loc = target.location as number[][];
                 const latlng = [loc[0], loc[1]];
-                this.map.fitBounds(latlng);
+                this.fitBoundsAfterLayout(latlng);
             }
             else {
                 this.marker = new window.mapboxgl.Marker()
@@ -219,6 +219,14 @@ export default {
     },
 
     methods: {
+        // The sidebar may appear/disappear with the route, which changes the map's size. Let the DOM
+        // update and re-measure the canvas first, otherwise fitBounds computes the zoom for the old size.
+        async fitBoundsAfterLayout(bounds:any) {
+            await nextTick();
+            this.map.resize();
+            this.map.fitBounds(bounds);
+        },
+
         onDragStart(id: string, e: DragEvent): void {
             if (!e.dataTransfer) return
             this.dragFromId = id
