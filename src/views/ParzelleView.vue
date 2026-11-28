@@ -85,7 +85,15 @@
 <template>
     <div id="contentview">
         <div class="content">
-            <section class="location">Kreis {{gemeinde?.buergermeisterei.kreis.name}} > Bürgermeisterei {{gemeinde?.buergermeisterei.name}} > Gemeinde {{gemeinde?.name}} > Flur {{flur?.nr}} gnt. {{flur?.name}} > Parzelle {{location.parzelleNr}}</section>
+            <section class="location">
+                <template v-if="gemeinde">
+                    Kreis <RouterLink :to="`/k/${gemeinde.buergermeisterei.kreis.id}`">{{gemeinde.buergermeisterei.kreis.name}}</RouterLink>
+                    > Bürgermeisterei <RouterLink :to="`/b/${gemeinde.buergermeisterei.id}`">{{gemeinde.buergermeisterei.name}}</RouterLink>
+                    > Gemeinde <RouterLink :to="`/g/${gemeinde.id}`">{{gemeinde.name}}</RouterLink>
+                    > Flur {{flur?.nr}} gnt. {{flur?.name}} > Parzelle {{location.parzelleNr}}
+                </template>
+                <template v-else>Flur {{flur?.nr}} gnt. {{flur?.name}} > Parzelle {{location.parzelleNr}}</template>
+            </section>
             <template v-if="gemeinde?.buergermeisterei.kreis.infos.length>0">
                 <h2>Kreis {{gemeinde?.buergermeisterei.kreis.name }}</h2>
                 <InfoListComponent :infos="gemeinde?.buergermeisterei.kreis.infos" :gemeinde="gemeinde?.id"/>

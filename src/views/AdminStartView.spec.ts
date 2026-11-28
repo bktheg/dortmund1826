@@ -3,6 +3,7 @@ import { mount, flushPromises } from '@vue/test-utils'
 import { createRouter, createMemoryHistory } from 'vue-router'
 import { setActivePinia, createPinia } from 'pinia'
 import axios from 'axios'
+import mitt from 'mitt'
 import AdminStartView from './AdminStartView.vue'
 
 vi.mock('axios', () => ({
@@ -28,7 +29,9 @@ const adminExport = {
 }
 
 function makeEmitter() {
-    return { emit: vi.fn(), on: vi.fn(), off: vi.fn(), all: new Map() }
+    const emitter = mitt<any>()
+    vi.spyOn(emitter, 'emit')
+    return emitter as typeof emitter & { emit: ReturnType<typeof vi.fn> }
 }
 
 async function mountAt(path: string) {
@@ -65,10 +68,10 @@ describe('AdminStartView', () => {
         })
     })
 
-    it('fits the map to a Gemeinde and replaces the URL with home', async () => {
+    it('fits the map to a Gemeinde and keeps the start URL', async () => {
         const { router, emitter } = await mountAt('/g/hoerde')
 
-        expect(router.currentRoute.value.name).toBe('home')
+        expect(router.currentRoute.value.name).toBe('admin-start')
         expect(highlightCalls(emitter)).toEqual([['map-highlight-location', { location: [[7.48, 51.47], [7.51, 51.50]] }]])
     })
 
@@ -84,11 +87,27 @@ describe('AdminStartView', () => {
         expect(highlightCalls(emitter)).toEqual([['map-highlight-location', { location: [[7.48, 51.47], [7.60, 51.55]] }]])
     })
 
-    it('replaces the start URL so that back does not return to it', async () => {
-        const { replace, push } = await mountAt('/g/hoerde')
+    it('replaces the start URL with home once the user moves the map, so back does not return to it', async () => {
+        const { router, emitter, replace, push } = await mountAt('/g/hoerde')
+        expect(replace).not.toHaveBeenCalled()
+
+        emitter.emit('map-user-move')
+        await flushPromises()
 
         expect(replace).toHaveBeenCalledWith({ name: 'home' })
         expect(push).not.toHaveBeenCalled()
+        expect(router.currentRoute.value.name).toBe('home')
+    })
+
+    it('does not redirect on programmatic map moves, only on a user move', async () => {
+        const { router, emitter } = await mountAt('/g/hoerde')
+
+        await flushPromises()
+        expect(router.currentRoute.value.name).toBe('admin-start')
+
+        emitter.emit('map-user-move')
+        await flushPromises()
+        expect(router.currentRoute.value.name).toBe('home')
     })
 
     it('does not move the map for an unknown id', async () => {
@@ -115,7 +134,9 @@ describe('AdminStartView', () => {
     })
 
     it('does not return to the start URL on back navigation', async () => {
-        const { router } = await mountAt('/g/hoerde')
+        const { router, emitter } = await mountAt('/g/hoerde')
+        emitter.emit('map-user-move')
+        await flushPromises()
 
         router.back()
         await flushPromises()

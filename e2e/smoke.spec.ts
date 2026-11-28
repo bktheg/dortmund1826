@@ -19,11 +19,19 @@ test('home loads with nav menu', async ({ page }) => {
     await expect(page.locator('nav#menu a', { hasText: 'Suche' })).toBeVisible()
 })
 
-test('admin start URL lands on home', async ({ page }) => {
+test('admin start URL stays until the map is moved, then becomes home', async ({ page }) => {
     await page.goto('/g/hoerde')
-    await expect(page).toHaveURL(url => url.pathname === '/', { timeout: 10000 })
     await expect(page.locator('nav#menu a', { hasText: 'Suche' })).toBeVisible()
     await expect(page.locator('#contentview')).toHaveCount(0)
+    await page.waitForTimeout(2000)
+    expect(new URL(page.url()).pathname).toBe('/g/hoerde')
+
+    const box = await page.locator('#map').boundingBox()
+    await page.mouse.move(box!.x + box!.width / 2, box!.y + box!.height / 2)
+    await page.mouse.down()
+    await page.mouse.move(box!.x + box!.width / 2 + 80, box!.y + box!.height / 2 + 40, { steps: 5 })
+    await page.mouse.up()
+    await expect(page).toHaveURL(url => url.pathname === '/', { timeout: 10000 })
 })
 
 test('search returns results for "somborn"', async ({ page }) => {

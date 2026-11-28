@@ -30,7 +30,8 @@ import { ModalsContainer } from 'vue-final-modal'
 export default {
     computed: {
         showCloseLink() {
-            return router.currentRoute.value.path != '/';
+            const route = router.currentRoute.value;
+            return route.path != '/' && route.name != 'admin-start';
         }
     }
 }

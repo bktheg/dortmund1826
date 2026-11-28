@@ -107,6 +107,11 @@ export default {
             this.setupDurchfahrtCross();
         });
 
+        // Only user-initiated moves carry an originalEvent (drag, wheel, +/- buttons); programmatic
+        // fitBounds/flyTo do not. Lets views react once the user takes over the camera.
+        this.map.on('movestart', (e:any) => {
+            if (e.originalEvent) this.emitter.emit('map-user-move');
+        });
         this.map.on('zoom', () => this.layerStore.updateDisabledStatus(this.map));
         // Panning does not change zoom, so re-evaluate the bbox-based disabling on moveend too.
         this.map.on('moveend', () => this.layerStore.updateDisabledStatus(this.map));

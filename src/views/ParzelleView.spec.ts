@@ -29,6 +29,7 @@ async function mountAt(nr: string) {
         history: createMemoryHistory(),
         routes: [
             { path: '/parzelle/:gemeinde/:flur/:nr', name: 'parzelle', component: ParzelleView },
+            { path: '/:typ([a-z])/:id', name: 'admin-start', component: { template: '<div/>' } },
             { path: '/mutterrolle/:gemeinde/:artikelNr', name: 'mutterrolle', component: { template: '<div/>' } },
         ]
     })
@@ -143,3 +144,24 @@ describe('ParzelleView area tooltips', () => {
     })
 })
 
+
+describe('ParzelleView breadcrumb', () => {
+    beforeEach(() => {
+        setActivePinia(createPinia())
+        vi.clearAllMocks()
+    })
+
+    it('links Kreis, Bürgermeisterei and Gemeinde to the admin start URLs', async () => {
+        vi.mocked(axios.get).mockImplementation((url: string) => {
+            if (url.includes('/admin.json')) return Promise.resolve({ data: adminExport })
+            if (url.includes('/parzellen_')) return Promise.resolve({ data: [parzelleExport()] })
+            return Promise.resolve({ data: [] })
+        })
+
+        const wrapper = await mountAt('245')
+
+        const hrefs = wrapper.findAll('section.location a').map(a => a.attributes('href'))
+        expect(hrefs).toEqual(['/k/kreis-dortmund', '/b/bgm-dortmund', '/g/gem01'])
+        expect(wrapper.find('section.location').text()).toContain('Flur 1 gnt. Innenstadt > Parzelle 245')
+    })
+})

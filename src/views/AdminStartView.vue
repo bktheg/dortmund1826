@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { inject, watch } from 'vue'
+import { inject, onBeforeUnmount, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import type { Emitter } from 'mitt'
 import { useFlurStore } from '@/stores/flurStore'
@@ -34,18 +34,46 @@ async function positionMap(typ: string, id: string, fullPath: string) {
 
     const bounds = adminBounds(typ.toLowerCase(), id.toLowerCase(), flurStore.gemeinden)
 
+    if (!bounds) {
+        await leaveStartUrl()
+        return
+    }
+
+    // Keep the start URL until the user moves/zooms the map themselves.
+    stopWaiting()
+    emitter.on('map-user-move', onUserMove)
+    waiting = true
+    emitter.emit('map-highlight-location', { location: bounds })
+}
+
+let waiting = false
+
+function stopWaiting() {
+    if (waiting) {
+        emitter.off('map-user-move', onUserMove)
+        waiting = false
+    }
+}
+
+async function leaveStartUrl() {
     try {
         await router.replace({ name: 'home' })
     } catch (error) {
         console.error('Weiterleitung zur Startseite fehlgeschlagen', error)
-        return
-    }
-    if (bounds) {
-        emitter.emit('map-highlight-location', { location: bounds })
     }
 }
 
+function onUserMove() {
+    stopWaiting()
+    if (route.name === 'admin-start') {
+        leaveStartUrl()
+    }
+}
+
+onBeforeUnmount(stopWaiting)
+
 watch(() => route.fullPath, () => {
+    stopWaiting()
     if (route.name !== 'admin-start') {
         return
     }
