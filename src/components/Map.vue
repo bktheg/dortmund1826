@@ -5,6 +5,7 @@ import type mapboxgl from 'mapbox-gl'
 import { usePreviewStore } from '@/stores/previewStore'
 import { useMapLayerStore } from '@/stores/mapLayerStore'
 import { hasLayerInfo } from '@/services/layerInfoService'
+import { applyOsmBaseMap } from '@/utils/osmBaseMap'
 import { HoverController } from '@/utils/hoverController'
 import { DurchfahrtCrossController } from '@/utils/durchfahrtCrossController'
 import { GewerbeHighlightController } from '@/utils/gewerbeHighlightController'
@@ -85,13 +86,12 @@ export default {
         this.setupGewerbeHighlight();
 
         this.map.on('load', () => {
+            if( this.localDevMode || previewStore.preview ) {
+                // Preview / dev mode: OSM vector tiles replace the Mapbox style's own content as "Heute" base map
+                applyOsmBaseMap(this.map)
+            }
             if( this.localDevMode ) {
                 // Dev mode, use alternative data source
-                for( let elem in this.map?.style._layers ) {
-                    if( !elem.startsWith('kataster') && !elem.startsWith('Kataster') ) {
-                        this.map.removeLayer(elem)
-                    }
-                }
                 this.map.getSource('composite').setUrl(import.meta.env.VITE_SERVER_URL+'/tilejson.json')
             }
 
