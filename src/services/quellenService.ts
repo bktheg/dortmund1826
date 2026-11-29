@@ -20,6 +20,9 @@ export function expandSourceToAbbr(source:string|null|undefined) {
     case 'lav':
         return '<a href="#quelle-lav-nrw-w">LAV NRW W</a>'
     
+    case 'lav-owl':
+        return '<a href="#quelle-lav-nrw-owl">LAV NRW OWL</a>'
+
     case 'ka recklinghausen':
         return '<a href="#quelle-ka-recklinghausen">Recklinghausen</a>'
     
@@ -50,6 +53,10 @@ export function expandSourceToDetailedSource(source:string|null|undefined) {
 
     case 'lav':
         archiv = 'Landesarchiv NRW Abteilung Westfalen'
+        break;
+
+    case 'lav-owl':
+        archiv = 'Landesarchiv NRW Abteilung Ostwestfalen-Lippe'
         break;
 
     case 'ka recklinghausen':
@@ -95,6 +102,8 @@ export function expandSourceToText(source:string|null|undefined) {
         return "Stadtarchiv Dortmund. Bestände 162/001 (Karten), 162/002 (Vermessung) und 162/003 (Flurbücher)";
     case 'lav':
         return "Landesarchiv NRW Abteilung Westfalen. Bestände K551 (Vermessung und Flurbücher) und W052/Karten K (Karten)"
+    case 'lav-owl':
+        return "Landesarchiv NRW Abteilung Ostwestfalen-Lippe. Bestände M 5 C, D 73 Kat. Minden 2 und D 73 Kat. Minden 3"
     case 'ka recklinghausen':
         return "Katasteramt des Kreises Recklinghausen. Grundlage: Urkarten und Geobasisdaten © Kreis Recklinghausen. Veröffentlicht mit freundlicher Genehmigung des Katasteramtes des Kreises Recklinghausen."
     case 'ka ennepe-ruhr':

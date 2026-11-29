@@ -98,6 +98,9 @@ import {expandSourceToAbbr, expandSourceToText} from '../services/quellenService
             <h2 id="quelle-lav-nrw-w">Landesarchiv NRW Abteilung Westfalen</h2>
             <p>Basis sind die Bestände K551 (Katasterbücher im Regierungsbezirk Arnsberg) und W052/Karten K (Katasterkarten) des <a href="https://www.archive.nrw.de/landesarchiv-nrw/landesarchiv-nrw-abteilung-westfalen-muenster">Landesarchivs NRW Abteilung Westfalen</a></p>
             
+            <h2 id="quelle-lav-nrw-owl">Landesarchiv NRW Abteilung Ostwestfalen-Lippe</h2>
+            <p>Basis sind die Bestände M 5 C, D 73 Kat. Minden 2 / Kataster Minden 2, Karten und D 73 Kat. Minden 3 / Kataster Minden 3, Karten des <a href="https://www.archive.nrw.de/landesarchiv-nrw/abteilung-ostwestfalen-lippe-detmold">Landesarchivs NRW Abteilung Ostwestfalen-Lippe</a></p>
+            
             <template v-if="hasSource('KA Recklinghausen')">
                 <h2 id="quelle-ka-recklinghausen">Katasteramt des Kreises Recklinghausen</h2>
                 <p>

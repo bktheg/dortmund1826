@@ -46,6 +46,10 @@ describe('expandSourceToAbbr', () => {
         expect(expandSourceToAbbr('ka herne')).toBe('<a href="#quelle-ka-herne">Stadt Herne</a>')
     })
 
+    it('returns lav-owl description with bestaende', () => {
+        expect(expandSourceToText('lav-owl')).toContain('D 73 Kat. Minden 3')
+    })
+
     it('returns source as-is for unknown archive', () => {
         expect(expandSourceToAbbr('custom-archive')).toBe('custom-archive')
     })
@@ -67,6 +71,11 @@ describe('expandSourceToDetailedSource', () => {
 
     it('handles single bestand', () => {
         expect(expandSourceToDetailedSource('lav:K551')).toBe('Landesarchiv NRW Abteilung Westfalen Best. K551')
+    })
+
+    it('resolves lav-owl including bestaende', () => {
+        expect(expandSourceToDetailedSource('lav-owl')).toBe('Landesarchiv NRW Abteilung Ostwestfalen-Lippe')
+        expect(expandSourceToDetailedSource('lav-owl:D 73')).toBe('Landesarchiv NRW Abteilung Ostwestfalen-Lippe Best. D 73')
     })
 
     it('falls back to the raw archive name for unknown archives', () => {
