@@ -296,6 +296,13 @@ describe('mapLayerStore', () => {
     })
 
     describe('reorderLayer', () => {
+        it('moves a layer to the end of the list when target is null', () => {
+            const store = useMapLayerStore()
+            store.initLayers('')
+            store.reorderLayer('vector-do1610', null, makeMockMap())
+            expect(store.layers.map(l => l.id)).toEqual(['1826', '1826-grenzen', 'uraufnahme', 'neuaufnahme', 'vector-do1914', 'heute', 'vector-do1610'])
+        })
+
         it('moves a WmsLayer before its target', () => {
             const store = useMapLayerStore()
             store.initLayers('')

@@ -1,5 +1,6 @@
 import { defineStore } from 'pinia'
 import { WmsLayer, VectorLayer, StaticLayer } from '@/models/mapLayer'
+import { createOsmLayer } from '@/utils/osmBaseMap'
 import type { Layer, ClickRoute } from '@/models/mapLayer'
 import { getDo1914LayerDefinitions } from '@/stores/do1914LayerStyles'
 import { getDo1610LayerDefinitions, getDo1610HatchImages } from '@/stores/do1610LayerStyles'
@@ -13,7 +14,7 @@ export const useMapLayerStore = defineStore('mapLayer', {
         layers: [] as Layer[],
     }),
     actions: {
-        initLayers(serverUrl: string): void {
+        initLayers(serverUrl: string, osmBase: boolean = false): void {
             const result: Layer[] = []
 
             // Listed first so the layer list reads chronologically (oldest on top).
@@ -151,7 +152,8 @@ export const useMapLayerStore = defineStore('mapLayer', {
             }]
             result.push(do1914)
 
-            result.push(new StaticLayer(
+            // Preview / data-preview: "Heute" is a separate OSM vector layer like do1610/do1914.
+            result.push(osmBase ? createOsmLayer() : new StaticLayer(
                 'heute',
                 'Heute',
                 0, 24,
@@ -200,7 +202,8 @@ export const useMapLayerStore = defineStore('mapLayer', {
             this._applyEmphasis(map)
         },
 
-        reorderLayer(layerId: string, targetLayerId: string, map: any): void {
+        // targetLayerId null = drop at the end of the list
+        reorderLayer(layerId: string, targetLayerId: string | null, map: any): void {
             if (layerId === targetLayerId) return
 
             const fromStart = this.layers.findIndex(l => l.id === layerId)
@@ -217,10 +220,12 @@ export const useMapLayerStore = defineStore('mapLayer', {
                 ...this.layers.slice(fromEnd),
             ]
 
-            const targetIdx = remaining.findIndex(l => l.id === targetLayerId)
+            const targetIdx = targetLayerId === null
+                ? remaining.length
+                : remaining.findIndex(l => l.id === targetLayerId)
             if (targetIdx === -1) return
             // Dropping before a child would split it from its parent group
-            if (remaining[targetIdx].parentId) return
+            if (remaining[targetIdx]?.parentId) return
 
             this.layers = [
                 ...remaining.slice(0, targetIdx),

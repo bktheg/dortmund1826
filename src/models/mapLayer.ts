@@ -34,6 +34,13 @@ export const GHOST_BUILDING_FILL_OPACITY = 0.5
 export const GHOST_LINE_COLOR = '#8f8f8f'
 export const GHOST_TEXT_OPACITY = 0.35
 
+/** Per-layer override of the grey-ghost look (e.g. a subtler ghost for the OSM base map). */
+export interface GhostStyle {
+    buildingFillColor?: string
+    buildingFillOpacity?: number
+    lineColor?: string
+}
+
 /** Building fills (1826 `Kataster-Gebaeude`, 1914 `gebaeude`/`gebaeude-name`) need a stronger ghost than area fills. */
 export function isBuildingLayer(id: string): boolean {
     return id.toLowerCase().includes('gebaeude')
@@ -198,6 +205,9 @@ export class VectorLayer implements Layer {
     // layer id to its original (emphasized) line colour.
     private _satelliteLines = new Map<string, string>()
     private _emphasized = true
+    /** When true the source is declared by its TileJSON alone (zoom range, attribution), not by this layer's settings. */
+    public tileJsonDefinesSource = false
+    public ghostStyle: GhostStyle = {}
 
     constructor(
         public id: string,
@@ -221,6 +231,10 @@ export class VectorLayer implements Layer {
     addToMap(map: any | null): void {
         for (const [name, createImage] of Object.entries(this.images)) {
             if (!map?.hasImage(name)) map?.addImage(name, createImage())
+        }
+        if (this.tileJsonDefinesSource) {
+            map?.addSource(this.id, { type: 'vector', url: this.url })
+            return
         }
         map?.addSource(this.id, {
             type: 'vector',
@@ -290,18 +304,22 @@ export class VectorLayer implements Layer {
             if (map?.getLayer(def.id) == null) continue
             const paint = def.paint ?? {}
             const building = isBuildingLayer(def.id)
+            const g = this.ghostStyle
+            const lineColor = g.lineColor ?? GHOST_LINE_COLOR
+            const buildingColor = g.buildingFillColor ?? GHOST_BUILDING_FILL_COLOR
+            const buildingOpacity = g.buildingFillOpacity ?? GHOST_BUILDING_FILL_OPACITY
             if (def.type === 'fill') {
                 if ('fill-pattern' in paint) {
                     // A pattern overrides fill-color, so drop it while ghosted.
                     map.setPaintProperty(def.id, 'fill-pattern', emphasized ? paint['fill-pattern'] : undefined)
                 }
-                map.setPaintProperty(def.id, 'fill-color', emphasized ? paint['fill-color'] : (building ? GHOST_BUILDING_FILL_COLOR : GHOST_FILL_COLOR))
-                map.setPaintProperty(def.id, 'fill-opacity', emphasized ? paint['fill-opacity'] : (building ? GHOST_BUILDING_FILL_OPACITY : GHOST_FILL_OPACITY))
+                map.setPaintProperty(def.id, 'fill-color', emphasized ? paint['fill-color'] : (building ? buildingColor : GHOST_FILL_COLOR))
+                map.setPaintProperty(def.id, 'fill-opacity', emphasized ? paint['fill-opacity'] : (building ? buildingOpacity : GHOST_FILL_OPACITY))
                 if ('fill-outline-color' in paint) {
-                    map.setPaintProperty(def.id, 'fill-outline-color', emphasized ? paint['fill-outline-color'] : GHOST_LINE_COLOR)
+                    map.setPaintProperty(def.id, 'fill-outline-color', emphasized ? paint['fill-outline-color'] : lineColor)
                 }
             } else if (def.type === 'line') {
-                map.setPaintProperty(def.id, 'line-color', emphasized ? paint['line-color'] : GHOST_LINE_COLOR)
+                map.setPaintProperty(def.id, 'line-color', emphasized ? paint['line-color'] : lineColor)
             } else if (def.type === 'symbol') {
                 map.setPaintProperty(def.id, 'text-opacity', emphasized ? 1 : GHOST_TEXT_OPACITY)
             }
@@ -407,8 +425,15 @@ export class StaticLayer implements Layer {
                 lastMatchIdx = i
             }
         }
-        if (lastMatchIdx === -1 || lastMatchIdx >= styleKeys.length - 1) return undefined
-        return styleKeys[lastMatchIdx + 1]
+        if (lastMatchIdx === -1) return undefined
+        // Layers added at runtime (vector-*, wms-*) must not serve as ceiling: they move around, so
+        // the ceiling would drift (e.g. in preview mode, where no base-style layers sit above the
+        // kataster block and the first runtime layer would otherwise be picked).
+        for (let i = lastMatchIdx + 1; i < styleKeys.length; i++) {
+            const key = styleKeys[i].toLowerCase()
+            if (!key.startsWith('vector-') && !key.startsWith('wms-')) return styleKeys[i]
+        }
+        return undefined
     }
 
     reposition(map: any | null, _belowLayerId: string | undefined): void {

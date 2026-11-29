@@ -5,10 +5,13 @@ import type mapboxgl from 'mapbox-gl'
 import { usePreviewStore } from '@/stores/previewStore'
 import { useMapLayerStore } from '@/stores/mapLayerStore'
 import { hasLayerInfo } from '@/services/layerInfoService'
-import { applyOsmBaseMap } from '@/utils/osmBaseMap'
+import { removeNonKatasterLayers, OSM_LAYER_ID } from '@/utils/osmBaseMap'
 import { HoverController } from '@/utils/hoverController'
 import { DurchfahrtCrossController } from '@/utils/durchfahrtCrossController'
 import { GewerbeHighlightController } from '@/utils/gewerbeHighlightController'
+
+// Pseudo layer id of the drop zone behind the last layer in the list
+const LIST_END = '__list-end__'
 
 export type HighlightEvent = {
     gemeindeId:string;
@@ -48,7 +51,7 @@ export default {
         const layerStore = useMapLayerStore()
         const dragFromId = ref<string | null>(null)
         const dragOverId = ref<string | null>(null)
-        return { layerStore, dragFromId, dragOverId, hasLayerInfo }
+        return { layerStore, dragFromId, dragOverId, hasLayerInfo, LIST_END }
     },
     data() {
         return {
@@ -67,7 +70,7 @@ export default {
         this.localDevMode = import.meta.env.VITE_SERVER_URL != null && import.meta.env.VITE_SERVER_URL != ''
         const previewStore = usePreviewStore()
         previewStore.init()
-        this.layerStore.initLayers(import.meta.env.VITE_SERVER_URL ?? '')
+        this.layerStore.initLayers(import.meta.env.VITE_SERVER_URL ?? '', this.localDevMode || previewStore.preview)
 
         window.mapboxgl.accessToken = 'pk.eyJ1IjoiYmt0aGVnIiwiYSI6ImNrZ3dnZnpkazA5d3AyeXBmNGhwdTZrbzYifQ.brEDeLH2Z1BPGZmQNcqwSQ';
         this.map = new window.mapboxgl.Map({
@@ -87,8 +90,8 @@ export default {
 
         this.map.on('load', () => {
             if( this.localDevMode || previewStore.preview ) {
-                // Preview / dev mode: OSM vector tiles replace the Mapbox style's own content as "Heute" base map
-                applyOsmBaseMap(this.map)
+                // Preview / dev mode: the OSM vector layer replaces the Mapbox style's own content as "Heute"
+                removeNonKatasterLayers(this.map)
             }
             if( this.localDevMode ) {
                 // Dev mode, use alternative data source
@@ -96,6 +99,12 @@ export default {
             }
 
             this.layerStore.addAllToMap(this.map)
+            if( this.localDevMode || previewStore.preview ) {
+                this.layerStore.enableLayer(OSM_LAYER_ID, this.map)
+            }
+            // Layers may have been enabled before the style was ready; make sure "Heute" is
+            // greyed out if something sits above it.
+            this.layerStore._applyEmphasis(this.map)
 
             this.layerStore.updateDisabledStatus(this.map)
 
@@ -251,7 +260,7 @@ export default {
 
         onDrop(targetId: string): void {
             if (!this.dragFromId || this.dragFromId === targetId) return
-            this.layerStore.reorderLayer(this.dragFromId!, targetId, this.map)
+            this.layerStore.reorderLayer(this.dragFromId!, targetId === LIST_END ? null : targetId, this.map)
             this.dragFromId = null
             this.dragOverId = null
         },
@@ -368,6 +377,13 @@ export default {
                 </div>
             </div>
         </template>
+        <!-- Drop zone behind the last layer, only present while dragging -->
+        <div v-if="dragFromId" class="drop-end"
+             :class="{ 'drop-target': dragOverId === LIST_END }"
+             @dragenter="onDragEnter(LIST_END)"
+             @dragleave="onDragLeave(LIST_END, $event)"
+             @dragover.prevent
+             @drop.prevent="onDrop(LIST_END)">&nbsp;</div>
     </nav>
 </template>
 
@@ -473,6 +489,12 @@ export default {
 
     #layer > div.drop-target {
         box-shadow: inset 0 2px 0 0 #4a90d9;
+    }
+
+    #layer > div.drop-end {
+        min-height: 1.2em;
+        padding-top: 0;
+        padding-bottom: 0;
     }
 
     #layer > div.is-dragging {

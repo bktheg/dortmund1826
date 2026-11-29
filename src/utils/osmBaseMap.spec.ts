@@ -1,51 +1,40 @@
 import { describe, it, expect, afterEach, vi } from 'vitest'
-import { applyOsmBaseMap, OSM_SOURCE_ID, DEFAULT_OSM_TILEJSON_URL } from './osmBaseMap'
+import { removeNonKatasterLayers, createOsmLayer, OSM_LAYER_ID, DEFAULT_OSM_TILEJSON_URL } from './osmBaseMap'
 
-function fakeMap(ids: string[]) {
-    const layers: Record<string, any> = {}
-    ids.forEach(id => layers[id] = { id })
-    const order = [...ids]
-    return {
-        style: { _layers: layers },
-        sources: {} as Record<string, any>,
-        order,
-        removeLayer(id: string) { delete layers[id]; order.splice(order.indexOf(id), 1) },
-        addSource(id: string, spec: any) { this.sources[id] = spec },
-        addLayer(layer: any, before?: string) {
-            layers[layer.id] = layer
-            order.splice(before ? order.indexOf(before) : order.length, 0, layer.id)
-        },
-    }
-}
+describe('removeNonKatasterLayers', () => {
+    it('removes non-kataster layers, keeps kataster ones (case-insensitive)', () => {
+        const layers: Record<string, any> = {}
+        for (const id of ['road', 'water', 'kataster-a', 'Kataster-b', 'label']) layers[id] = { id }
+        const map = { style: { _layers: layers }, removeLayer: (id: string) => { delete layers[id] } }
+        removeNonKatasterLayers(map)
+        expect(Object.keys(layers).sort()).toEqual(['Kataster-b', 'kataster-a'])
+    })
+})
 
-describe('applyOsmBaseMap', () => {
+describe('createOsmLayer', () => {
     afterEach(() => vi.unstubAllEnvs())
 
-    it('removes non-kataster layers, keeps kataster ones (case-insensitive)', () => {
-        const map = fakeMap(['road', 'water', 'kataster-a', 'Kataster-b', 'label'])
-        applyOsmBaseMap(map)
-        const left = Object.keys(map.style._layers).filter(id => !id.startsWith('osm-'))
-        expect(left.sort()).toEqual(['Kataster-b', 'kataster-a'])
+    it('is a separate sortable vector layer named Heute with the default TileJSON url', () => {
+        const layer = createOsmLayer()
+        expect(layer.id).toBe(OSM_LAYER_ID)
+        expect(layer.name).toBe('Heute')
+        expect(layer.sortable).toBe(true)
+        expect(layer.url).toBe(DEFAULT_OSM_TILEJSON_URL)
     })
 
-    it('adds the source with the default TileJSON url and an env override', () => {
-        const map = fakeMap(['kataster-a'])
-        applyOsmBaseMap(map)
-        expect(map.sources[OSM_SOURCE_ID]).toEqual({ type: 'vector', url: DEFAULT_OSM_TILEJSON_URL })
-
+    it('honours the env override of the TileJSON url', () => {
         vi.stubEnv('VITE_OSM_VECTOR_TILEJSON_URL', 'https://example.test/tj.json')
-        const map2 = fakeMap(['kataster-a'])
-        applyOsmBaseMap(map2)
-        expect(map2.sources[OSM_SOURCE_ID].url).toBe('https://example.test/tj.json')
+        expect(createOsmLayer().url).toBe('https://example.test/tj.json')
     })
 
-    it('inserts all osm-* layers before the first kataster layer', () => {
-        const map = fakeMap(['road', 'kataster-a', 'Kataster-b'])
-        applyOsmBaseMap(map)
-        const firstKataster = map.order.indexOf('kataster-a')
-        const osm = map.order.filter(id => id.startsWith('osm-'))
-        expect(osm.length).toBeGreaterThan(5)
-        osm.forEach(id => expect(map.order.indexOf(id)).toBeLessThan(firstKataster))
-        expect(map.order.slice(firstKataster)).toEqual(['kataster-a', 'Kataster-b'])
+    it('adds the source by TileJSON url only and namespaces every style layer', () => {
+        const map = { addSource: vi.fn(), hasImage: vi.fn() }
+        const layer = createOsmLayer()
+        layer.addToMap(map)
+        expect(map.addSource).toHaveBeenCalledWith(OSM_LAYER_ID, { type: 'vector', url: DEFAULT_OSM_TILEJSON_URL })
+        layer.layerDefinitions.forEach(d => {
+            expect(d.id.startsWith(OSM_LAYER_ID + '-')).toBe(true)
+            expect(d.source).toBe(OSM_LAYER_ID)
+        })
     })
 })

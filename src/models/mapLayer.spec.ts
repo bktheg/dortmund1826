@@ -344,6 +344,16 @@ describe('StaticLayer — sortable reposition', () => {
         })
         expect(layer.getCeilingAnchor(mapKatasterAtTop)).toBeUndefined()
     })
+
+    it('getCeilingAnchor ignores runtime vector/wms layers added after the kataster block', () => {
+        const mapRuntime = makeMockMap([], {
+            'kataster-areas': {},
+            'Kataster-Orte': {},
+            'vector-osm-labels-0': {},
+            'wms-uraufnahme-layer': {},
+        })
+        expect(layer.getCeilingAnchor(mapRuntime)).toBeUndefined()
+    })
 })
 
 describe('StaticLayer — alwaysOff guard', () => {
