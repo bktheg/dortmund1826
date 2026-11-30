@@ -24,26 +24,28 @@ export function getUrkatasterDefId(layer: Pick<VectorLayer, 'id' | 'layerDefinit
     return layer.layerDefinitions.find(d => d.id.startsWith(prefix) && /^\d+$/.test(d.id.slice(prefix.length)))?.id
 }
 
-// Fill colour of the areas in owner mode: `ownerColor` of the feature, transparent when missing.
-const OWNER_FILL_COLOR = ['to-color', ['get', 'ownerColor'], 'rgba(0, 0, 0, 0)']
-// Owner colours come without alpha; the land-use colours of the normal style are mostly ~0.65.
-const OWNER_FILL_OPACITY = 0.65
-const originalAreaFill = new WeakMap<object, any>()
+
+// Areas with an `ownerColor` get it as fill (no alpha, hence the opacity); all others keep their normal style.
+const HAS_OWNER = ['to-boolean', ['get', 'ownerColor']]
+const OWNER_FILL_OPACITY = 0.65 // the land-use colours of the normal style are mostly ~0.65
+const originals = new WeakMap<object, { fill?: any, filter?: any }>()
 
 /**
- * Owner mode ("Eigentümer"): the areas are filled with the `ownerColor` property instead of their
- * land-use style, the land-use pattern is hidden. The layer definitions are changed as well, so
- * the mode survives the layer being removed and re-added, and the ghost/emphasis switch.
+ * Owner mode ("Eigentümer"): areas with an `ownerColor` are filled with it instead of their
+ * land-use style (and lose the land-use pattern); areas without keep the normal style. The layer
+ * definitions are changed as well, so the mode survives the layer being removed and re-added,
+ * and the ghost/emphasis switch.
  */
 export function setUrkatasterOwnerMode(layer: Pick<VectorLayer, 'id' | 'layerDefinitions' | 'emphasized'>, map: any | null, on: boolean): void {
     const areaId = getUrkatasterDefId(layer, 'Kataster-Kulturarten')
     const area = layer.layerDefinitions.find(d => d.id === areaId)
     if (area) {
-        if (!originalAreaFill.has(area)) originalAreaFill.set(area, area.paint['fill-color'])
-        area.paint['fill-color'] = on ? OWNER_FILL_COLOR : originalAreaFill.get(area)
-        // While ghosted the grey stays; the colour is restored from the definition on emphasis.
-        if (on) area.paint['fill-opacity'] = OWNER_FILL_OPACITY
+        if (!originals.has(area)) originals.set(area, { fill: area.paint['fill-color'] })
+        const normalFill = originals.get(area)!.fill
+        area.paint['fill-color'] = on ? ['case', HAS_OWNER, ['to-color', ['get', 'ownerColor']], normalFill] : normalFill
+        if (on) area.paint['fill-opacity'] = ['case', HAS_OWNER, OWNER_FILL_OPACITY, 1]
         else delete area.paint['fill-opacity']
+        // While ghosted the grey stays; the colour is restored from the definition on emphasis.
         if (layer.emphasized && map?.getLayer(area.id)) {
             map.setPaintProperty(area.id, 'fill-color', area.paint['fill-color'])
             map.setPaintProperty(area.id, 'fill-opacity', area.paint['fill-opacity'])
@@ -52,8 +54,9 @@ export function setUrkatasterOwnerMode(layer: Pick<VectorLayer, 'id' | 'layerDef
     const patternId = getUrkatasterDefId(layer, 'Kataster-Kulturarten-Pattern')
     const pattern = layer.layerDefinitions.find(d => d.id === patternId)
     if (pattern) {
-        const visibility = on ? 'none' : 'visible'
-        pattern.layout = { ...pattern.layout, visibility }
-        if (map?.getLayer(pattern.id)) map.setLayoutProperty(pattern.id, 'visibility', visibility)
+        if (!originals.has(pattern)) originals.set(pattern, { filter: pattern.filter })
+        const normalFilter = originals.get(pattern)!.filter
+        pattern.filter = on ? ['all', normalFilter, ['!', HAS_OWNER]] : normalFilter
+        if (map?.getLayer(pattern.id)) map.setFilter(pattern.id, pattern.filter)
     }
 }

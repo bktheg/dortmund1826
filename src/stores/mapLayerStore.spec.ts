@@ -167,14 +167,15 @@ describe('mapLayerStore', () => {
             const area = vec.layerDefinitions.find(d => /^vector-urkataster-Kataster-Kulturarten-\d+$/.test(d.id))!
             const pattern = vec.layerDefinitions.find(d => /^vector-urkataster-Kataster-Kulturarten-Pattern-\d+$/.test(d.id))!
             const original = area.paint['fill-color']
-            const map = { getLayer: () => ({}), setPaintProperty: vi.fn(), setLayoutProperty: vi.fn() }
+            const map = { getLayer: () => ({}), setPaintProperty: vi.fn(), setFilter: vi.fn() }
             owner.show(map)
             expect(JSON.stringify(area.paint['fill-color'])).toContain('ownerColor')
             expect(map.setPaintProperty).toHaveBeenCalledWith(area.id, 'fill-color', area.paint['fill-color'])
-            expect(map.setLayoutProperty).toHaveBeenCalledWith(pattern.id, 'visibility', 'none')
+            expect(JSON.stringify(pattern.filter)).toContain('ownerColor')
+            expect(map.setFilter).toHaveBeenCalledWith(pattern.id, pattern.filter)
             owner.hide(map)
             expect(area.paint['fill-color']).toBe(original)
-            expect(map.setLayoutProperty).toHaveBeenCalledWith(pattern.id, 'visibility', 'visible')
+            expect(JSON.stringify(pattern.filter)).not.toContain('ownerColor')
         })
 
         it('has no Kataster-Kulturarten ceiling: layers are shown at the top of the stack', () => {
