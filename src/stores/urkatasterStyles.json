@@ -340,8 +340,11 @@
         "fill-color": [
           "case",
           [
-            "has",
-            "bezeichnung"
+            "to-boolean",
+            [
+              "get",
+              "important"
+            ]
           ],
           "hsla(358, 87%, 39%, 0.8)",
           "hsla(359, 53%, 73%, 0.7)"
@@ -1208,4 +1211,4 @@
   "visibility": "private",
   "protected": false,
   "draft": false
-}
+}

@@ -117,7 +117,7 @@ describe('mapLayerStore', () => {
 
         it('replaces 1826 and 1826-grenzen by the vector layer and its child', () => {
             const ids = init().layers.map(l => l.id)
-            expect(ids).toEqual(['vector-do1610', URKATASTER_LAYER_ID, URKATASTER_LAYER_ID + '-grenzen', 'uraufnahme', 'neuaufnahme', 'vector-do1914', 'vector-osm'])
+            expect(ids).toEqual(['vector-do1610', URKATASTER_LAYER_ID, URKATASTER_LAYER_ID + '-grenzen', URKATASTER_LAYER_ID + '-eigentuemer', 'uraufnahme', 'neuaufnahme', 'vector-do1914', 'vector-osm'])
         })
 
         it('is a sortable VectorLayer on the local tilejson, off until enabled', () => {
@@ -155,6 +155,26 @@ describe('mapLayerStore', () => {
             const hideSpy = vi.spyOn(grenzen, 'hide')
             store.enableLayer(URKATASTER_LAYER_ID, makeMockMap())
             expect(hideSpy).toHaveBeenCalledOnce()
+        })
+
+        it('eigentuemer is off by default, disabled below zoom 15 and swaps the area fill to ownerColor', () => {
+            const store = init()
+            const vec = store.layers.find(l => l.id === URKATASTER_LAYER_ID) as VectorLayer
+            const owner = store.layers.find(l => l.id === URKATASTER_LAYER_ID + '-eigentuemer')!
+            expect(owner.parentId).toBe(URKATASTER_LAYER_ID)
+            expect(owner.visible).toBe(false)
+            expect(owner.minZoom).toBe(15)
+            const area = vec.layerDefinitions.find(d => /^vector-urkataster-Kataster-Kulturarten-\d+$/.test(d.id))!
+            const pattern = vec.layerDefinitions.find(d => /^vector-urkataster-Kataster-Kulturarten-Pattern-\d+$/.test(d.id))!
+            const original = area.paint['fill-color']
+            const map = { getLayer: () => ({}), setPaintProperty: vi.fn(), setLayoutProperty: vi.fn() }
+            owner.show(map)
+            expect(JSON.stringify(area.paint['fill-color'])).toContain('ownerColor')
+            expect(map.setPaintProperty).toHaveBeenCalledWith(area.id, 'fill-color', area.paint['fill-color'])
+            expect(map.setLayoutProperty).toHaveBeenCalledWith(pattern.id, 'visibility', 'none')
+            owner.hide(map)
+            expect(area.paint['fill-color']).toBe(original)
+            expect(map.setLayoutProperty).toHaveBeenCalledWith(pattern.id, 'visibility', 'visible')
         })
 
         it('has no Kataster-Kulturarten ceiling: layers are shown at the top of the stack', () => {

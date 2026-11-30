@@ -492,3 +492,30 @@ export class StaticLayer implements Layer {
         }
     }
 }
+
+/**
+ * Child switch that restyles style layers of its parent instead of toggling their visibility
+ * (e.g. "Eigentümer" colouring of the 1826 areas). Off until enabled; `apply` must cope with
+ * style layers that are not on the map (yet).
+ */
+export class ToggleLayer extends StaticLayer {
+    constructor(
+        id: string,
+        name: string,
+        minZoom: number,
+        maxZoom: number,
+        parentId: string,
+        private apply: (map: any | null, on: boolean) => void,
+    ) {
+        super(id, name, minZoom, maxZoom, () => false, parentId)
+        this.visible = false
+    }
+
+    show(map: any | null): void {
+        this.apply(map, true)
+    }
+
+    hide(map: any | null): void {
+        this.apply(map, false)
+    }
+}

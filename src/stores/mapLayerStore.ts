@@ -1,9 +1,9 @@
 import { defineStore } from 'pinia'
-import { WmsLayer, VectorLayer, StaticLayer } from '@/models/mapLayer'
+import { WmsLayer, VectorLayer, StaticLayer, ToggleLayer } from '@/models/mapLayer'
 import { createOsmLayer } from '@/utils/osmBaseMap'
 import type { Layer, ClickRoute, HoverDescriptor } from '@/models/mapLayer'
 import { getDo1914LayerDefinitions } from '@/stores/do1914LayerStyles'
-import { URKATASTER_LAYER_ID, getUrkatasterLayerDefinitions } from '@/stores/urkatasterLayerStyles'
+import { URKATASTER_LAYER_ID, getUrkatasterLayerDefinitions, setUrkatasterOwnerMode } from '@/stores/urkatasterLayerStyles'
 import { getDo1610LayerDefinitions, getDo1610HatchImages } from '@/stores/do1610LayerStyles'
 import { buildGebaeudefHighlightFilter } from '@/utils/hoverUtils'
 import { addrPropertyToParam, encodeAddressParam } from '@/utils/buildingAddresses'
@@ -200,6 +200,14 @@ export const useMapLayerStore = defineStore('mapLayer', {
                         || id.startsWith(prefix + 'buergermeistereien')
                         || id.startsWith(prefix + 'kreise'),
                     URKATASTER_LAYER_ID,
+                ),
+                // Areas coloured by owner; only meaningful from the zoom where the single parcels are drawn.
+                new ToggleLayer(
+                    URKATASTER_LAYER_ID + '-eigentuemer',
+                    'Eigentümer',
+                    15, 24,
+                    URKATASTER_LAYER_ID,
+                    (map, on) => setUrkatasterOwnerMode(layer, map, on),
                 ),
             ]
         },
