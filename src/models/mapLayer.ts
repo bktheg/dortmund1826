@@ -142,7 +142,7 @@ export class WmsLayer implements Layer {
         })
     }
 
-    show(map: any | null, belowLayerId: string = 'Kataster-Kulturarten'): void {
+    show(map: any | null, belowLayerId?: string): void {
         const source = map?.getSource(`wms-${this.id}-source`)
         if (source == null) return
         if (map?.getLayer(`wms-${this.id}-layer`) == null) {
@@ -245,7 +245,7 @@ export class VectorLayer implements Layer {
         })
     }
 
-    show(map: any | null, belowLayerId: string = 'Kataster-Kulturarten'): void {
+    show(map: any | null, belowLayerId?: string): void {
         let lastId = belowLayerId
         for (const layerDef of this.layerDefinitions) {
             if (map?.getLayer(layerDef.id) == null) {
@@ -321,7 +321,8 @@ export class VectorLayer implements Layer {
             } else if (def.type === 'line') {
                 map.setPaintProperty(def.id, 'line-color', emphasized ? paint['line-color'] : lineColor)
             } else if (def.type === 'symbol') {
-                map.setPaintProperty(def.id, 'text-opacity', emphasized ? 1 : GHOST_TEXT_OPACITY)
+                // undefined resets to the default (1) when the definition declares none
+                map.setPaintProperty(def.id, 'text-opacity', emphasized ? paint['text-opacity'] : GHOST_TEXT_OPACITY)
             }
         }
         for (const [id, originalColor] of this._satelliteLines) {

@@ -1,20 +1,52 @@
 import { defineStore } from 'pinia'
 import { WmsLayer, VectorLayer, StaticLayer } from '@/models/mapLayer'
 import { createOsmLayer } from '@/utils/osmBaseMap'
-import type { Layer, ClickRoute } from '@/models/mapLayer'
+import type { Layer, ClickRoute, HoverDescriptor } from '@/models/mapLayer'
 import { getDo1914LayerDefinitions } from '@/stores/do1914LayerStyles'
+import { URKATASTER_LAYER_ID, getUrkatasterLayerDefinitions } from '@/stores/urkatasterLayerStyles'
 import { getDo1610LayerDefinitions, getDo1610HatchImages } from '@/stores/do1610LayerStyles'
 import { buildGebaeudefHighlightFilter } from '@/utils/hoverUtils'
 import { addrPropertyToParam, encodeAddressParam } from '@/utils/buildingAddresses'
 
 type SortableStaticLayer = StaticLayer & { getCeilingAnchor(map: any): string | undefined }
 
+function buildUrkatasterHoverDescriptor(source: string): HoverDescriptor {
+    return {
+        hitLayerId: 'kataster-areas-hover',
+        highlightLayerId: 'kataster-areas-hovered',
+        source,
+        sourceLayer: 'kataster_areas_1826v2',
+        highlight: {
+            mechanism: 'feature-state',
+            layerType: 'line',
+            paint: {
+                'line-color': '#BB5555',
+                'line-width': 4,
+                'line-opacity': ['case', ['boolean', ['feature-state', 'hover'], false], 1, 0.0],
+            },
+        },
+        selectFeature: (features) => features.find((f: any) => f.properties?.typ === 0) || features[0],
+        buildClickRoute: (feature) => feature?.properties
+            ? {
+                name: 'parzelle',
+                params: {
+                    gemeinde: feature.properties['gemeinde'],
+                    flur: feature.properties['flur'],
+                    nr: feature.properties['flurstueck'],
+                },
+            }
+            : null,
+    }
+}
+
 export const useMapLayerStore = defineStore('mapLayer', {
     state: () => ({
         layers: [] as Layer[],
     }),
     actions: {
-        initLayers(serverUrl: string, osmBase: boolean = false): void {
+        // urkatasterVector (data-preview): the 1826 map is the vector layer `vector-urkataster` served
+        // by the local server instead of the static layers of the Mapbox style.
+        initLayers(serverUrl: string, osmBase: boolean = false, urkatasterVector: boolean = false): void {
             const result: Layer[] = []
 
             // Listed first so the layer list reads chronologically (oldest on top).
@@ -29,51 +61,7 @@ export const useMapLayerStore = defineStore('mapLayer', {
                 getDo1610HatchImages(),
             ))
 
-            const layer1826 = new StaticLayer(
-                '1826',
-                '1826',
-                0, 24,
-                (id) => id.startsWith('kataster-') && !id.startsWith('kataster-areas-'),
-                undefined,
-                true,
-            )
-            layer1826.hoverDescriptor = {
-                hitLayerId: 'kataster-areas-hover',
-                highlightLayerId: 'kataster-areas-hovered',
-                source: 'composite',
-                sourceLayer: 'kataster_areas_1826v2',
-                highlight: {
-                    mechanism: 'feature-state',
-                    layerType: 'line',
-                    paint: {
-                        'line-color': '#BB5555',
-                        'line-width': 4,
-                        'line-opacity': ['case', ['boolean', ['feature-state', 'hover'], false], 1, 0.0],
-                    },
-                },
-                selectFeature: (features) => features.find((f: any) => f.properties?.typ === 0) || features[0],
-                buildClickRoute: (feature) => feature?.properties
-                    ? {
-                        name: 'parzelle',
-                        params: {
-                            gemeinde: feature.properties['gemeinde'],
-                            flur: feature.properties['flur'],
-                            nr: feature.properties['flurstueck'],
-                        },
-                    }
-                    : null,
-            }
-            result.push(layer1826)
-
-            result.push(new StaticLayer(
-                '1826-grenzen',
-                'Grenzen',
-                0, 24,
-                (id) => id.startsWith('kataster-gemeindegrenzen')
-                    || id.startsWith('kataster-buergermeistereien')
-                    || id.startsWith('kataster-kreise'),
-                '1826',
-            ))
+            result.push(...(urkatasterVector ? this._createUrkatasterLayers(serverUrl) : this._createStaticUrkatasterLayers()))
 
             result.push(new WmsLayer(
                 'uraufnahme',
@@ -163,6 +151,69 @@ export const useMapLayerStore = defineStore('mapLayer', {
             this.layers = result
         },
 
+        // 1826 as part of the Mapbox style (normal and ?preview=1 mode)
+        _createStaticUrkatasterLayers(): Layer[] {
+            const layer1826 = new StaticLayer(
+                '1826',
+                '1826',
+                0, 24,
+                (id) => id.startsWith('kataster-') && !id.startsWith('kataster-areas-'),
+                undefined,
+                true,
+            )
+            layer1826.hoverDescriptor = buildUrkatasterHoverDescriptor('composite')
+            return [
+                layer1826,
+                new StaticLayer(
+                    '1826-grenzen',
+                    'Grenzen',
+                    0, 24,
+                    (id) => id.startsWith('kataster-gemeindegrenzen')
+                        || id.startsWith('kataster-buergermeistereien')
+                        || id.startsWith('kataster-kreise'),
+                    '1826',
+                ),
+            ]
+        },
+
+        // 1826 as separate vector layer (data-preview). "Grenzen" only toggles the visibility of
+        // the border style layers, so it follows its parent when that is reordered.
+        _createUrkatasterLayers(serverUrl: string): Layer[] {
+            const layer = new VectorLayer(
+                URKATASTER_LAYER_ID,
+                '1826',
+                serverUrl + '/tilejson.json',
+                0, 24,
+                '',
+                getUrkatasterLayerDefinitions(),
+            )
+            layer.tileJsonDefinesSource = true
+            layer.hoverDescriptor = buildUrkatasterHoverDescriptor(URKATASTER_LAYER_ID)
+            const prefix = URKATASTER_LAYER_ID + '-kataster-'
+            return [
+                layer,
+                new StaticLayer(
+                    URKATASTER_LAYER_ID + '-grenzen',
+                    'Grenzen',
+                    0, 24,
+                    (id) => id.startsWith(prefix + 'gemeindegrenzen')
+                        || id.startsWith(prefix + 'buergermeistereien')
+                        || id.startsWith(prefix + 'kreise'),
+                    URKATASTER_LAYER_ID,
+                ),
+            ]
+        },
+
+        // Child layers only toggle visibility of existing style layers; re-apply their state after
+        // the parent was (re-)added to the map.
+        _reapplyChildren(parentId: string, map: any): void {
+            this.layers.forEach((child, index) => {
+                if (child.parentId !== parentId) return
+                if (child.visible) child.show(map, this._computeBelowLayerId(index, map))
+                else child.hide(map)
+            })
+        },
+
         addAllToMap(map: any): void {
             for (const layer of this.layers) {
                 layer.addToMap(map)
@@ -178,15 +229,8 @@ export const useMapLayerStore = defineStore('mapLayer', {
             } else {
                 layer.hide(map)
             }
-            // Toggling '1826' must re-apply the grenzen layer state (mirrors toggle1826 coupling)
-            if (id === '1826') {
-                const grenzenIndex = this.layers.findIndex(l => l.id === '1826-grenzen')
-                if (grenzenIndex !== -1) {
-                    const grenzen = this.layers[grenzenIndex]
-                    if (grenzen.visible) grenzen.show(map, this._computeBelowLayerId(grenzenIndex, map))
-                    else grenzen.hide(map)
-                }
-            }
+            // Children that only toggle style layers (e.g. 1826-grenzen) must re-apply their state
+            this._reapplyChildren(id, map)
             this._applyEmphasis(map)
         },
 
@@ -199,6 +243,7 @@ export const useMapLayerStore = defineStore('mapLayer', {
             if (layer.visible) return
             layer.visible = true
             layer.show(map, this._computeBelowLayerId(index, map))
+            this._reapplyChildren(id, map)
             this._applyEmphasis(map)
         },
 
@@ -253,12 +298,14 @@ export const useMapLayerStore = defineStore('mapLayer', {
             }
         },
 
-        _findCeiling(map: any): string {
+        // undefined = top of the stack (nothing of the Mapbox style left to stay below)
+        _findCeiling(map: any): string | undefined {
             const sl = this.layers.find(l => l instanceof StaticLayer && l.sortable) as SortableStaticLayer | undefined
-            return sl?.getCeilingAnchor(map) ?? 'Kataster-Kulturarten'
+            const fallback = this.layers.some(l => l.id === URKATASTER_LAYER_ID) ? undefined : 'Kataster-Kulturarten'
+            return sl?.getCeilingAnchor(map) ?? fallback
         },
 
-        _computeBelowLayerId(layerIndex: number, map: any): string {
+        _computeBelowLayerId(layerIndex: number, map: any): string | undefined {
             const ceiling = this._findCeiling(map)
             for (let j = layerIndex - 1; j >= 0; j--) {
                 const above = this.layers[j]

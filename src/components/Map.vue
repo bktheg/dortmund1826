@@ -6,6 +6,8 @@ import { usePreviewStore } from '@/stores/previewStore'
 import { useMapLayerStore } from '@/stores/mapLayerStore'
 import { hasLayerInfo } from '@/services/layerInfoService'
 import { removeNonKatasterLayers, OSM_LAYER_ID } from '@/utils/osmBaseMap'
+import { URKATASTER_LAYER_ID, getEmptyMapStyle, getUrkatasterDefId } from '@/stores/urkatasterLayerStyles'
+import type { VectorLayer } from '@/models/mapLayer'
 import { HoverController } from '@/utils/hoverController'
 import { DurchfahrtCrossController } from '@/utils/durchfahrtCrossController'
 import { GewerbeHighlightController } from '@/utils/gewerbeHighlightController'
@@ -70,12 +72,13 @@ export default {
         this.localDevMode = import.meta.env.VITE_SERVER_URL != null && import.meta.env.VITE_SERVER_URL != ''
         const previewStore = usePreviewStore()
         previewStore.init()
-        this.layerStore.initLayers(import.meta.env.VITE_SERVER_URL ?? '', this.localDevMode || previewStore.preview)
+        this.layerStore.initLayers(import.meta.env.VITE_SERVER_URL ?? '', this.localDevMode || previewStore.preview, this.localDevMode)
 
         window.mapboxgl.accessToken = 'pk.eyJ1IjoiYmt0aGVnIiwiYSI6ImNrZ3dnZnpkazA5d3AyeXBmNGhwdTZrbzYifQ.brEDeLH2Z1BPGZmQNcqwSQ';
         this.map = new window.mapboxgl.Map({
             container: 'map',
-            style: 'mapbox://styles/bktheg/ckgxnl0qt2jmb19pgsoo0xqdp',
+            // Data-preview: no Mapbox style content at all, every layer (incl. 1826) is a vector layer
+            style: this.localDevMode ? getEmptyMapStyle() : 'mapbox://styles/bktheg/ckgxnl0qt2jmb19pgsoo0xqdp',
             center: [7.464, 51.514],
             zoom: 13.75,
             hash: true,
@@ -89,18 +92,17 @@ export default {
         this.setupGewerbeHighlight();
 
         this.map.on('load', () => {
-            if( this.localDevMode || previewStore.preview ) {
-                // Preview / dev mode: the OSM vector layer replaces the Mapbox style's own content as "Heute"
+            if( previewStore.preview && !this.localDevMode ) {
+                // Preview: the OSM vector layer replaces the Mapbox style's own content as "Heute"
                 removeNonKatasterLayers(this.map)
-            }
-            if( this.localDevMode ) {
-                // Dev mode, use alternative data source
-                this.map.getSource('composite').setUrl(import.meta.env.VITE_SERVER_URL+'/tilejson.json')
             }
 
             this.layerStore.addAllToMap(this.map)
             if( this.localDevMode || previewStore.preview ) {
                 this.layerStore.enableLayer(OSM_LAYER_ID, this.map)
+            }
+            if( this.localDevMode ) {
+                this.layerStore.enableLayer(URKATASTER_LAYER_ID, this.map)
             }
             // Layers may have been enabled before the style was ready; make sure "Heute" is
             // greyed out if something sits above it.
@@ -300,12 +302,30 @@ export default {
             this.gewerbeHighlightController.setup();
         },
 
+        // Source and anchor (style layer the highlight sits below) of the 1826 areas: the Mapbox
+        // style in normal mode, the vector-urkataster layer in data-preview.
+        highlightTarget(): { source: string, anchor: string | undefined } {
+            if( !this.localDevMode ) {
+                return { source: 'composite', anchor: 'Kataster-Gebaeude' }
+            }
+            const layer = this.layerStore.layers.find(l => l.id === URKATASTER_LAYER_ID) as VectorLayer | undefined
+            return { source: URKATASTER_LAYER_ID, anchor: layer ? getUrkatasterDefId(layer, 'Kataster-Gebaeude') : undefined }
+        },
+
+        // Keep the highlight below the building fill; without that layer on the map it stays on top.
+        moveHighlightLayer(id:string, anchor:string | undefined) {
+            if( anchor && this.map?.getLayer(anchor) != null ) {
+                this.map.moveLayer(id, anchor)
+            }
+        },
+
         onHighlightAreas(target:HighlightEvent) {
             if( this.map?.getLayer(this.dynamicLayerPrefix+'highlight') == null ) {
+                const { source, anchor } = this.highlightTarget()
                 this.map?.addLayer({
                     'id': this.dynamicLayerPrefix+'highlight-fill',
                     'type': 'fill',
-                    'source': 'composite',
+                    'source': source,
                     'source-layer': this.hoverLayer,
                     'layout': {},
                     'paint': {
@@ -314,12 +334,12 @@ export default {
                     },
                     'filter': false
                 });
-                this.map?.moveLayer(this.dynamicLayerPrefix+'highlight-fill', 'Kataster-Gebaeude')
+                this.moveHighlightLayer(this.dynamicLayerPrefix+'highlight-fill', anchor)
 
                 this.map?.addLayer({
                     'id': this.dynamicLayerPrefix+'highlight',
                     'type': 'line',
-                    'source': 'composite',
+                    'source': source,
                     'source-layer': this.hoverLayer,
                     'layout': {},
                     'paint': {
@@ -329,7 +349,7 @@ export default {
                     },
                     'filter': false
                 });
-                this.map?.moveLayer(this.dynamicLayerPrefix+'highlight', 'Kataster-Gebaeude')
+                this.moveHighlightLayer(this.dynamicLayerPrefix+'highlight', anchor)
             }
 
             if( target != null ) {

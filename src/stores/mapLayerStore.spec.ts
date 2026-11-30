@@ -3,6 +3,7 @@ import { createPinia, setActivePinia } from 'pinia'
 import { useMapLayerStore } from './mapLayerStore'
 import { WmsLayer, VectorLayer, StaticLayer } from '@/models/mapLayer'
 import { decodeAddressParam } from '@/utils/buildingAddresses'
+import { URKATASTER_LAYER_ID } from '@/stores/urkatasterLayerStyles'
 
 function makeMockMap() {
     return {
@@ -104,6 +105,65 @@ describe('mapLayerStore', () => {
             const store = useMapLayerStore()
             store.initLayers('')
             expect(store.layers.find(l => l.id === 'uraufnahme')?.visible).toBe(false)
+        })
+    })
+
+    describe('vector-urkataster (data-preview)', () => {
+        function init() {
+            const store = useMapLayerStore()
+            store.initLayers('http://localhost:9000', true, true)
+            return store
+        }
+
+        it('replaces 1826 and 1826-grenzen by the vector layer and its child', () => {
+            const ids = init().layers.map(l => l.id)
+            expect(ids).toEqual(['vector-do1610', URKATASTER_LAYER_ID, URKATASTER_LAYER_ID + '-grenzen', 'uraufnahme', 'neuaufnahme', 'vector-do1914', 'vector-osm'])
+        })
+
+        it('is a sortable VectorLayer on the local tilejson, off until enabled', () => {
+            const layer = init().layers.find(l => l.id === URKATASTER_LAYER_ID) as VectorLayer
+            expect(layer).toBeInstanceOf(VectorLayer)
+            expect(layer.name).toBe('1826')
+            expect(layer.sortable).toBe(true)
+            expect(layer.visible).toBe(false)
+            expect(layer.url).toBe('http://localhost:9000/tilejson.json')
+            expect(layer.tileJsonDefinesSource).toBe(true)
+        })
+
+        it('hover targets its own source', () => {
+            const d = init().layers.find(l => l.id === URKATASTER_LAYER_ID)!.hoverDescriptor!
+            expect(d.source).toBe(URKATASTER_LAYER_ID)
+            expect(d.sourceLayer).toBe('kataster_areas_1826v2')
+            expect(d.buildClickRoute({ properties: { gemeinde: 'g', flur: 2, flurstueck: '7' } }))
+                .toEqual({ name: 'parzelle', params: { gemeinde: 'g', flur: 2, nr: '7' } })
+        })
+
+        it('grenzen matches only the border style layers of the vector layer', () => {
+            const grenzen = init().layers.find(l => l.id === URKATASTER_LAYER_ID + '-grenzen') as StaticLayer
+            expect(grenzen.parentId).toBe(URKATASTER_LAYER_ID)
+            const p = URKATASTER_LAYER_ID + '-kataster-'
+            expect(grenzen.condition(p + 'gemeindegrenzen-5')).toBe(true)
+            expect(grenzen.condition(p + 'buergermeistereien-label -2')).toBe(true)
+            expect(grenzen.condition(p + 'kreise-1')).toBe(true)
+            expect(grenzen.condition(p + 'gebaeude-3')).toBe(false)
+        })
+
+        it('enabling the layer re-applies the grenzen state', () => {
+            const store = init()
+            const grenzen = store.layers.find(l => l.id === URKATASTER_LAYER_ID + '-grenzen')!
+            grenzen.visible = false
+            const hideSpy = vi.spyOn(grenzen, 'hide')
+            store.enableLayer(URKATASTER_LAYER_ID, makeMockMap())
+            expect(hideSpy).toHaveBeenCalledOnce()
+        })
+
+        it('has no Kataster-Kulturarten ceiling: layers are shown at the top of the stack', () => {
+            const store = init()
+            const layer = store.layers.find(l => l.id === 'uraufnahme')!
+            layer.visible = true
+            const showSpy = vi.spyOn(layer, 'show')
+            store.toggleLayer('uraufnahme', makeMockMap())
+            expect(showSpy).toHaveBeenCalledWith(expect.anything(), undefined)
         })
     })
 

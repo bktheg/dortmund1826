@@ -34,11 +34,11 @@ describe('WmsLayer', () => {
         }))
     })
 
-    it('show adds the layer and moves it below Kataster-Kulturarten by default', () => {
+    it('show adds the layer and moves it to the top without an anchor', () => {
         layer.show(map)
         expect(map.addLayer).toHaveBeenCalledOnce()
         expect(map.addLayer).toHaveBeenCalledWith(expect.objectContaining({ id: 'wms-uraufnahme-layer', type: 'raster' }))
-        expect(map.moveLayer).toHaveBeenCalledWith('wms-uraufnahme-layer', 'Kataster-Kulturarten')
+        expect(map.moveLayer).toHaveBeenCalledWith('wms-uraufnahme-layer', undefined)
     })
 
     it('show respects a custom belowLayerId', () => {
@@ -143,6 +143,19 @@ describe('VectorLayer', () => {
         })
     })
 
+    it('setEmphasis restores the declared text-opacity (or resets to default) instead of forcing 1', () => {
+        const fade = ['interpolate', ['linear'], ['zoom'], 11, 0, 12, 0.4]
+        const sym = new VectorLayer('sym', 'Sym', 'u', 0, 24, '', [
+            { id: 'fading', type: 'symbol', 'source-layer': 's', paint: { 'text-opacity': fade } },
+            { id: 'plain', type: 'symbol', 'source-layer': 's' },
+        ])
+        const setPaint = vi.fn()
+        const m = { ...makeMockMap(), getLayer: vi.fn(() => ({})), setPaintProperty: setPaint }
+        sym.setEmphasis(m, true)
+        expect(setPaint).toHaveBeenCalledWith('sym-fading-0', 'text-opacity', fade)
+        expect(setPaint).toHaveBeenCalledWith('sym-plain-1', 'text-opacity', undefined)
+    })
+
     it('constructor prefixes sub-layer ids with the layer id', () => {
         expect(layer.layerDefinitions[0].id).toBe('do1914-poly-0')
         expect(layer.layerDefinitions[1].id).toBe('do1914-line-1')
@@ -158,7 +171,7 @@ describe('VectorLayer', () => {
         layer.show(map)
         expect(map.addLayer).toHaveBeenCalledTimes(2)
         expect(map.moveLayer).toHaveBeenCalledTimes(2)
-        expect(map.moveLayer).toHaveBeenNthCalledWith(1, 'do1914-poly-0', 'Kataster-Kulturarten')
+        expect(map.moveLayer).toHaveBeenNthCalledWith(1, 'do1914-poly-0', undefined)
         expect(map.moveLayer).toHaveBeenNthCalledWith(2, 'do1914-line-1', 'do1914-poly-0')
     })
 

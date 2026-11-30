@@ -1,0 +1,1211 @@
+{
+  "version": 8,
+  "name": "Kataster 1826",
+  "metadata": {
+    "mapbox:type": "default",
+    "mapbox:origin": "basic-v1",
+    "mapbox:sdk-support": {
+      "android": "latest",
+      "ios": "latest",
+      "js": "2.0.0"
+    },
+    "mapbox:autocomposite": true,
+    "mapbox:groups": {
+      "Transit, transit-labels": {
+        "name": "Transit, transit-labels",
+        "collapsed": true
+      },
+      "Administrative boundaries, admin": {
+        "name": "Administrative boundaries, admin",
+        "collapsed": false
+      },
+      "Land & water, built": {
+        "name": "Land & water, built",
+        "collapsed": false
+      },
+      "bebbd7cdf936475cfd0ac6cdba56d3d8": {
+        "name": "Kataster-Beschriftung"
+      },
+      "cf5d3d243714d1a110997324f31e9e0b": {
+        "name": "Kataster-Beschriftung",
+        "collapsed": false
+      },
+      "583ba0b5522d486acecd49a8a82e70d7": {
+        "name": "Group",
+        "collapsed": false
+      },
+      "Land & water, land": {
+        "name": "Land & water, land",
+        "collapsed": false
+      },
+      "Road network, bridges": {
+        "name": "Road network, bridges",
+        "collapsed": true
+      },
+      "Road network, tunnels": {
+        "name": "Road network, tunnels",
+        "collapsed": true
+      },
+      "Road network, road-labels": {
+        "name": "Road network, road-labels",
+        "collapsed": false
+      },
+      "Buildings, built": {
+        "name": "Buildings, built",
+        "collapsed": false
+      },
+      "Natural features, natural-labels": {
+        "name": "Natural features, natural-labels",
+        "collapsed": true
+      },
+      "Road network, surface": {
+        "name": "Road network, surface",
+        "collapsed": true
+      },
+      "2e1de47853d0235305227a79450dfe8b": {
+        "name": "Kataster-Gebaeude"
+      },
+      "Walking, cycling, etc., barriers-bridges": {
+        "name": "Walking, cycling, etc., barriers-bridges",
+        "collapsed": true
+      },
+      "Place labels, place-labels": {
+        "name": "Place labels, place-labels",
+        "collapsed": false
+      },
+      "Point of interest labels, poi-labels": {
+        "name": "Point of interest labels, poi-labels",
+        "collapsed": false
+      },
+      "Walking, cycling, etc., tunnels": {
+        "name": "Walking, cycling, etc., tunnels",
+        "collapsed": false
+      },
+      "374fa287aa755e93229bcebea2fe845a": {
+        "name": "Kataster-Flaechen"
+      },
+      "Walking, cycling, etc., walking-cycling-labels": {
+        "name": "Walking, cycling, etc., walking-cycling-labels",
+        "collapsed": true
+      },
+      "Walking, cycling, etc., surface": {
+        "name": "Walking, cycling, etc., surface",
+        "collapsed": true
+      },
+      "Transit, built": {
+        "name": "Transit, built",
+        "collapsed": false
+      },
+      "Land & water, water": {
+        "name": "Land & water, water",
+        "collapsed": false
+      }
+    }
+  },
+  "center": [
+    7.534239625626128,
+    51.474225817203234
+  ],
+  "zoom": 13.72367139146945,
+  "bearing": 0,
+  "pitch": 0,
+  "sprite": "mapbox://sprites/bktheg/ckgxnl0qt2jmb19pgsoo0xqdp/64uvr0sdt1wpthptmojmiyi61",
+  "glyphs": "mapbox://fonts/mapbox/{fontstack}/{range}.pbf",
+  "layers": [
+    {
+      "minzoom": 15,
+      "layout": {},
+      "metadata": {
+        "mapbox:group": "374fa287aa755e93229bcebea2fe845a"
+      },
+      "filter": [
+        "!=",
+        [
+          "get",
+          "typ"
+        ],
+        0
+      ],
+      "type": "fill",
+      "source": "composite",
+      "id": "Kataster-Kulturarten",
+      "paint": {
+        "fill-color": [
+          "match",
+          [
+            "get",
+            "typ"
+          ],
+          [
+            1
+          ],
+          "hsla(114, 31%, 63%, 0.65)",
+          [
+            3
+          ],
+          "hsla(48, 56%, 69%, 0.65)",
+          [
+            4
+          ],
+          "hsla(52, 55%, 75%, 0.65)",
+          [
+            5
+          ],
+          "hsla(212, 62%, 55%, 0.75)",
+          [
+            6
+          ],
+          "hsla(25, 28%, 56%, 0.65)",
+          [
+            7
+          ],
+          "hsla(78, 50%, 74%, 0.8)",
+          [
+            8
+          ],
+          "hsla(123, 54%, 29%, 0.65)",
+          [
+            9
+          ],
+          "hsla(0, 0%, 53%, 0.3)",
+          [
+            10
+          ],
+          "hsla(21, 24%, 19%, 0.52)",
+          [
+            12
+          ],
+          "rgba(166, 216, 154, 0.38)",
+          [
+            13
+          ],
+          "rgba(5, 5, 5, 0.6)",
+          [
+            14
+          ],
+          "rgba(246, 183, 215, 0.48)",
+          "hsla(0, 0%, 53%, 0)"
+        ],
+        "fill-outline-color": "hsla(0, 0%, 0%, 0)"
+      },
+      "source-layer": "kataster_areas_1826v2"
+    },
+    {
+      "minzoom": 13,
+      "layout": {},
+      "metadata": {
+        "mapbox:group": "374fa287aa755e93229bcebea2fe845a"
+      },
+      "filter": [
+        "match",
+        [
+          "get",
+          "typ"
+        ],
+        [
+          3,
+          10
+        ],
+        true,
+        false
+      ],
+      "type": "fill",
+      "source": "composite",
+      "id": "Kataster-Kulturarten-Pattern",
+      "paint": {
+        "fill-color": [
+          "match",
+          [
+            "get",
+            "typ"
+          ],
+          [
+            1
+          ],
+          "hsla(114, 34%, 58%, 0.3)",
+          [
+            3
+          ],
+          "hsla(48, 56%, 69%, 0.5)",
+          "hsla(0, 0%, 53%, 0)"
+        ],
+        "fill-outline-color": "hsla(0, 0%, 0%, 0)",
+        "fill-pattern": [
+          "match",
+          [
+            "get",
+            "typ"
+          ],
+          [
+            3
+          ],
+          "religious-christian",
+          [
+            10
+          ],
+          "bergbau-icon-export",
+          ""
+        ],
+        "fill-opacity": 0.63
+      },
+      "source-layer": "kataster_areas_1826v2"
+    },
+    {
+      "layout": {},
+      "metadata": {
+        "mapbox:group": "374fa287aa755e93229bcebea2fe845a"
+      },
+      "maxzoom": 15,
+      "filter": [
+        "!=",
+        [
+          "get",
+          "typ"
+        ],
+        0
+      ],
+      "type": "fill",
+      "source": "composite",
+      "id": "Kataster-Kulturarten-Merged",
+      "paint": {
+        "fill-color": [
+          "match",
+          [
+            "get",
+            "typ"
+          ],
+          [
+            1
+          ],
+          "hsla(114, 31%, 63%, 0.65)",
+          [
+            3
+          ],
+          "hsla(48, 56%, 69%, 0.65)",
+          [
+            4
+          ],
+          "hsla(52, 55%, 75%, 0.65)",
+          [
+            5
+          ],
+          "hsla(212, 62%, 55%, 0.75)",
+          [
+            6
+          ],
+          "hsla(25, 28%, 56%, 0.65)",
+          [
+            7
+          ],
+          "hsla(78, 50%, 74%, 0.8)",
+          [
+            8
+          ],
+          "hsla(123, 54%, 29%, 0.65)",
+          [
+            9
+          ],
+          "hsla(0, 0%, 53%, 0.3)",
+          [
+            10
+          ],
+          "hsla(21, 24%, 19%, 0.52)",
+          [
+            12
+          ],
+          "rgba(166, 216, 154, 0.38)",
+          [
+            13
+          ],
+          "rgba(5, 5, 5, 0.6)",
+          [
+            14
+          ],
+          "rgba(246, 183, 215, 0.48)",
+          "hsla(0, 0%, 53%, 0)"
+        ],
+        "fill-outline-color": "hsla(0, 0%, 0%, 0)"
+      },
+      "source-layer": "kataster_areas_merged_1826"
+    },
+    {
+      "layout": {},
+      "metadata": {
+        "mapbox:group": "2e1de47853d0235305227a79450dfe8b"
+      },
+      "type": "fill",
+      "source": "composite",
+      "id": "Kataster-Gebaeude",
+      "paint": {
+        "fill-color": [
+          "case",
+          [
+            "has",
+            "bezeichnung"
+          ],
+          "hsla(358, 87%, 39%, 0.8)",
+          "hsla(359, 53%, 73%, 0.7)"
+        ]
+      },
+      "source-layer": "kataster_buildings_1826"
+    },
+    {
+      "minzoom": 15,
+      "layout": {},
+      "metadata": {
+        "mapbox:group": "2e1de47853d0235305227a79450dfe8b"
+      },
+      "type": "line",
+      "source": "composite",
+      "id": "Kataster-Gebaeude-Boundary",
+      "paint": {
+        "line-color": "hsl(0, 0%, 32%)",
+        "line-width": [
+          "interpolate",
+          [
+            "linear"
+          ],
+          [
+            "zoom"
+          ],
+          16,
+          0.25,
+          22,
+          1
+        ]
+      },
+      "source-layer": "kataster_buildings_1826"
+    },
+    {
+      "minzoom": 11,
+      "layout": {},
+      "metadata": {
+        "mapbox:group": "583ba0b5522d486acecd49a8a82e70d7"
+      },
+      "filter": [
+        "match",
+        [
+          "get",
+          "type"
+        ],
+        [
+          "gemeinde"
+        ],
+        true,
+        false
+      ],
+      "type": "line",
+      "source": "composite",
+      "id": "Kataster-Gemeindegrenzen",
+      "paint": {
+        "line-color": "hsla(260, 100%, 50%, 0.6)",
+        "line-opacity": [
+          "interpolate",
+          [
+            "linear"
+          ],
+          [
+            "zoom"
+          ],
+          11,
+          0.1,
+          12,
+          1,
+          14,
+          1,
+          22,
+          0.1
+        ],
+        "line-width": [
+          "interpolate",
+          [
+            "linear"
+          ],
+          [
+            "zoom"
+          ],
+          10,
+          1,
+          15,
+          2,
+          22,
+          13
+        ],
+        "line-dasharray": [
+          4,
+          1
+        ]
+      },
+      "source-layer": "kataster_admin_1826v1"
+    },
+    {
+      "minzoom": 9,
+      "layout": {},
+      "metadata": {
+        "mapbox:group": "583ba0b5522d486acecd49a8a82e70d7"
+      },
+      "maxzoom": 13,
+      "filter": [
+        "match",
+        [
+          "get",
+          "type"
+        ],
+        [
+          "buergermeisterei"
+        ],
+        true,
+        false
+      ],
+      "type": "line",
+      "source": "composite",
+      "id": "Kataster-Buergermeistereien",
+      "paint": {
+        "line-color": "hsla(230, 100%, 20%, 0.6)",
+        "line-opacity": [
+          "interpolate",
+          [
+            "linear"
+          ],
+          [
+            "zoom"
+          ],
+          9.5,
+          0.1,
+          10.5,
+          1,
+          12,
+          1,
+          13,
+          0.1
+        ],
+        "line-width": [
+          "interpolate",
+          [
+            "linear"
+          ],
+          [
+            "zoom"
+          ],
+          10,
+          2,
+          13,
+          3,
+          22,
+          16
+        ],
+        "line-dasharray": [
+          4,
+          1
+        ]
+      },
+      "source-layer": "kataster_admin_1826v1"
+    },
+    {
+      "layout": {},
+      "metadata": {
+        "mapbox:group": "583ba0b5522d486acecd49a8a82e70d7"
+      },
+      "maxzoom": 11,
+      "filter": [
+        "match",
+        [
+          "get",
+          "type"
+        ],
+        [
+          "kreis"
+        ],
+        true,
+        false
+      ],
+      "type": "line",
+      "source": "composite",
+      "id": "Kataster-Kreise",
+      "paint": {
+        "line-color": "hsla(198, 100%, 10%, 0.6)",
+        "line-opacity": [
+          "interpolate",
+          [
+            "linear"
+          ],
+          [
+            "zoom"
+          ],
+          9.5,
+          1,
+          10.5,
+          0.1
+        ],
+        "line-width": [
+          "interpolate",
+          [
+            "linear"
+          ],
+          [
+            "zoom"
+          ],
+          10,
+          2,
+          13,
+          3,
+          22,
+          16
+        ],
+        "line-dasharray": [
+          4,
+          1
+        ]
+      },
+      "source-layer": "kataster_admin_1826v1"
+    },
+    {
+      "minzoom": 15,
+      "metadata": {
+        "mapbox:group": "cf5d3d243714d1a110997324f31e9e0b"
+      },
+      "type": "line",
+      "source": "composite",
+      "id": "Kataster-Flaechen-Boundary",
+      "paint": {
+        "line-color": "hsl(0, 0%, 32%)",
+        "line-width": [
+          "interpolate",
+          [
+            "linear"
+          ],
+          [
+            "zoom"
+          ],
+          15,
+          0.1,
+          18,
+          0.25,
+          22,
+          7
+        ]
+      },
+      "source-layer": "kataster_areas_1826v2"
+    },
+    {
+      "minzoom": 16,
+      "layout": {
+        "text-field": [
+          "concat",
+          [
+            "to-string",
+            [
+              "get",
+              "flur"
+            ]
+          ],
+          "-",
+          [
+            "get",
+            "flurstueck"
+          ]
+        ],
+        "text-size": [
+          "interpolate",
+          [
+            "linear"
+          ],
+          [
+            "zoom"
+          ],
+          16,
+          4,
+          22,
+          26
+        ]
+      },
+      "metadata": {
+        "mapbox:group": "cf5d3d243714d1a110997324f31e9e0b"
+      },
+      "maxzoom": 19,
+      "filter": [
+        "!=",
+        [
+          "get",
+          "flurstueck"
+        ],
+        "none"
+      ],
+      "type": "symbol",
+      "source": "composite",
+      "id": "Kataster-Flaechen-Nummern",
+      "paint": {
+        "text-color": "#1f1858",
+        "text-halo-color": "hsla(0, 0%, 0%, 0)"
+      },
+      "source-layer": "kataster_areas_1826v2"
+    },
+    {
+      "layout": {
+        "text-field": [
+          "to-string",
+          [
+            "get",
+            "name"
+          ]
+        ],
+        "text-size": [
+          "interpolate",
+          [
+            "linear"
+          ],
+          [
+            "zoom"
+          ],
+          10,
+          4,
+          22,
+          18
+        ],
+        "symbol-placement": "line",
+        "text-allow-overlap": true,
+        "text-pitch-alignment": "viewport"
+      },
+      "metadata": {
+        "mapbox:group": "cf5d3d243714d1a110997324f31e9e0b"
+      },
+      "type": "symbol",
+      "source": "composite",
+      "id": "Kataster-Strassen",
+      "paint": {
+        "text-halo-width": 1,
+        "text-halo-color": "#ffffff"
+      },
+      "source-layer": "kataster_strassen_1826"
+    },
+    {
+      "minzoom": 14,
+      "layout": {
+        "text-field": [
+          "to-string",
+          [
+            "get",
+            "bezeichnung"
+          ]
+        ],
+        "text-font": [
+          "Open Sans Bold",
+          "Arial Unicode MS Regular"
+        ],
+        "text-size": [
+          "interpolate",
+          [
+            "linear"
+          ],
+          [
+            "zoom"
+          ],
+          12,
+          4,
+          22,
+          22
+        ]
+      },
+      "metadata": {
+        "mapbox:group": "cf5d3d243714d1a110997324f31e9e0b"
+      },
+      "type": "symbol",
+      "source": "composite",
+      "id": "Kataster-Gebaeude-Namen",
+      "paint": {
+        "text-halo-color": "hsl(0, 0%, 100%)",
+        "text-halo-width": 0.3
+      },
+      "source-layer": "kataster_buildings_1826"
+    },
+    {
+      "minzoom": 18,
+      "layout": {
+        "text-field": [
+          "to-string",
+          [
+            "get",
+            "hnr"
+          ]
+        ],
+        "text-font": [
+          "Open Sans Bold",
+          "Arial Unicode MS Regular"
+        ],
+        "text-size": [
+          "interpolate",
+          [
+            "linear"
+          ],
+          [
+            "zoom"
+          ],
+          16,
+          4,
+          22,
+          22
+        ],
+        "text-line-height": 1.6
+      },
+      "metadata": {
+        "mapbox:group": "cf5d3d243714d1a110997324f31e9e0b"
+      },
+      "filter": [
+        "!=",
+        [
+          "get",
+          "hnr"
+        ],
+        ""
+      ],
+      "type": "symbol",
+      "source": "composite",
+      "id": "Kataster-Gebaeude-Hnr",
+      "paint": {
+        "text-halo-color": "hsl(246, 100%, 49%)",
+        "text-halo-width": 10,
+        "text-color": "hsl(0, 0%, 100%)"
+      },
+      "source-layer": "kataster_buildings_1826"
+    },
+    {
+      "minzoom": 19,
+      "layout": {
+        "text-field": [
+          "concat",
+          [
+            "to-string",
+            [
+              "get",
+              "flur"
+            ]
+          ],
+          "-",
+          [
+            "get",
+            "flurstueck"
+          ],
+          "\n",
+          [
+            "get",
+            "eigentuemer"
+          ],
+          "\n",
+          [
+            "get",
+            "flaeche"
+          ],
+          " ",
+          [
+            "get",
+            "typplain"
+          ]
+        ],
+        "text-size": [
+          "interpolate",
+          [
+            "linear"
+          ],
+          [
+            "zoom"
+          ],
+          16,
+          4,
+          22,
+          26
+        ],
+        "text-pitch-alignment": "viewport",
+        "text-allow-overlap": true
+      },
+      "metadata": {
+        "mapbox:group": "cf5d3d243714d1a110997324f31e9e0b"
+      },
+      "filter": [
+        "match",
+        [
+          "get",
+          "flurstueck"
+        ],
+        [
+          "none"
+        ],
+        false,
+        true
+      ],
+      "type": "symbol",
+      "source": "composite",
+      "id": "Kataster-Flaechen-Info",
+      "paint": {
+        "text-color": "#1f1858",
+        "text-halo-width": 0.4,
+        "text-halo-color": "hsl(0, 0%, 100%)"
+      },
+      "source-layer": "kataster_areas_1826v2"
+    },
+    {
+      "minzoom": 13,
+      "layout": {
+        "text-size": [
+          "interpolate",
+          [
+            "linear"
+          ],
+          [
+            "zoom"
+          ],
+          14,
+          6,
+          22,
+          80
+        ],
+        "text-field": [
+          "get",
+          "name"
+        ]
+      },
+      "metadata": {
+        "mapbox:group": "cf5d3d243714d1a110997324f31e9e0b"
+      },
+      "type": "symbol",
+      "source": "composite",
+      "id": "Kataster-Bezeichnungen",
+      "paint": {
+        "text-halo-color": "hsl(0, 0%, 100%)",
+        "text-halo-width": [
+          "interpolate",
+          [
+            "linear"
+          ],
+          [
+            "zoom"
+          ],
+          13,
+          0.25,
+          18,
+          1
+        ]
+      },
+      "source-layer": "kataster_bezeichnungen_1826v3"
+    },
+    {
+      "minzoom": 11,
+      "layout": {
+        "text-field": [
+          "to-string",
+          [
+            "get",
+            "name"
+          ]
+        ],
+        "text-font": [
+          "Open Sans SemiBold",
+          "Arial Unicode MS Regular"
+        ],
+        "text-size": 25
+      },
+      "metadata": {
+        "mapbox:group": "cf5d3d243714d1a110997324f31e9e0b"
+      },
+      "maxzoom": 13,
+      "filter": [
+        "match",
+        [
+          "get",
+          "type"
+        ],
+        [
+          "gemeinde"
+        ],
+        true,
+        false
+      ],
+      "type": "symbol",
+      "source": "composite",
+      "id": "Kataster-Gemeindegrenzen-Label",
+      "paint": {
+        "text-color": "#0000b7",
+        "text-opacity": [
+          "interpolate",
+          [
+            "linear"
+          ],
+          [
+            "zoom"
+          ],
+          11,
+          0,
+          12,
+          0.4,
+          22,
+          0.4
+        ]
+      },
+      "source-layer": "kataster_admin_1826v1"
+    },
+    {
+      "minzoom": 12,
+      "layout": {
+        "text-size": [
+          "interpolate",
+          [
+            "linear"
+          ],
+          [
+            "zoom"
+          ],
+          13,
+          8,
+          16,
+          12
+        ],
+        "text-allow-overlap": true,
+        "symbol-avoid-edges": true,
+        "symbol-spacing": [
+          "interpolate",
+          [
+            "linear"
+          ],
+          [
+            "zoom"
+          ],
+          13,
+          50,
+          16,
+          200
+        ],
+        "text-font": [
+          "Open Sans SemiBold",
+          "Arial Unicode MS Regular"
+        ],
+        "symbol-placement": "line",
+        "text-padding": 0,
+        "text-offset": [
+          0,
+          0.8
+        ],
+        "text-rotation-alignment": "map",
+        "text-field": [
+          "to-string",
+          [
+            "get",
+            "name"
+          ]
+        ]
+      },
+      "metadata": {
+        "mapbox:group": "cf5d3d243714d1a110997324f31e9e0b"
+      },
+      "maxzoom": 18,
+      "filter": [
+        "match",
+        [
+          "get",
+          "type"
+        ],
+        [
+          "gemeinde"
+        ],
+        true,
+        false
+      ],
+      "type": "symbol",
+      "source": "composite",
+      "id": "Kataster-Gemeindegrenzen-Label-Line",
+      "paint": {
+        "text-color": "#0000b7",
+        "text-opacity": 0.5
+      },
+      "source-layer": "kataster_admin_1826v1"
+    },
+    {
+      "layout": {
+        "text-field": [
+          "concat",
+          "Bürgermeisterei ",
+          [
+            "to-string",
+            [
+              "get",
+              "name"
+            ]
+          ]
+        ],
+        "text-font": [
+          "Open Sans SemiBold",
+          "Arial Unicode MS Regular"
+        ],
+        "text-size": 15
+      },
+      "metadata": {
+        "mapbox:group": "cf5d3d243714d1a110997324f31e9e0b"
+      },
+      "maxzoom": 12,
+      "filter": [
+        "match",
+        [
+          "get",
+          "type"
+        ],
+        [
+          "buergermeisterei"
+        ],
+        true,
+        false
+      ],
+      "type": "symbol",
+      "source": "composite",
+      "id": "Kataster-Buergermeistereien-Label ",
+      "paint": {
+        "text-color": "hsl(230, 100%, 20%)",
+        "text-opacity": [
+          "interpolate",
+          [
+            "linear"
+          ],
+          [
+            "zoom"
+          ],
+          9.5,
+          0,
+          10.5,
+          0.75,
+          11,
+          0.75,
+          12,
+          0
+        ]
+      },
+      "source-layer": "kataster_admin_1826v1"
+    },
+    {
+      "layout": {
+        "text-field": [
+          "concat",
+          "Kreis ",
+          [
+            "to-string",
+            [
+              "get",
+              "name"
+            ]
+          ]
+        ],
+        "text-font": [
+          "Open Sans SemiBold",
+          "Arial Unicode MS Regular"
+        ],
+        "text-size": 15
+      },
+      "metadata": {
+        "mapbox:group": "cf5d3d243714d1a110997324f31e9e0b"
+      },
+      "maxzoom": 12,
+      "filter": [
+        "match",
+        [
+          "get",
+          "type"
+        ],
+        [
+          "kreis"
+        ],
+        true,
+        false
+      ],
+      "type": "symbol",
+      "source": "composite",
+      "id": "Kataster-Kreise-Label ",
+      "paint": {
+        "text-color": "hsl(198, 100%, 10%)",
+        "text-opacity": [
+          "interpolate",
+          [
+            "linear"
+          ],
+          [
+            "zoom"
+          ],
+          0,
+          0.75,
+          9.5,
+          0.75,
+          10.5,
+          0
+        ]
+      },
+      "source-layer": "kataster_admin_1826v1"
+    },
+    {
+      "minzoom": 12,
+      "layout": {
+        "text-size": [
+          "interpolate",
+          [
+            "linear"
+          ],
+          [
+            "zoom"
+          ],
+          13,
+          20,
+          22,
+          300
+        ],
+        "text-field": [
+          "get",
+          "name"
+        ],
+        "text-font": [
+          "Open Sans Bold",
+          "Arial Unicode MS Regular"
+        ],
+        "text-allow-overlap": true
+      },
+      "metadata": {
+        "mapbox:group": "cf5d3d243714d1a110997324f31e9e0b"
+      },
+      "maxzoom": 16,
+      "type": "symbol",
+      "source": "composite",
+      "id": "Kataster-Orte",
+      "paint": {
+        "text-halo-color": "hsl(0, 0%, 100%)",
+        "text-halo-width": [
+          "interpolate",
+          [
+            "linear"
+          ],
+          [
+            "zoom"
+          ],
+          13,
+          0.5,
+          18,
+          2
+        ],
+        "text-opacity": [
+          "interpolate",
+          [
+            "linear"
+          ],
+          [
+            "zoom"
+          ],
+          14,
+          0.85,
+          17,
+          0.3
+        ],
+        "text-color": "hsl(0, 1%, 22%)"
+      },
+      "source-layer": "kataster_orte_1826v1"
+    }
+  ],
+  "created": "2020-10-31T12:19:55.038Z",
+  "modified": "2026-11-21T12:06:12.467Z",
+  "id": "ckgxnl0qt2jmb19pgsoo0xqdp",
+  "owner": "bktheg",
+  "visibility": "private",
+  "protected": false,
+  "draft": false
+}
