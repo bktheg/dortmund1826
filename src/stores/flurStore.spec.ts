@@ -16,6 +16,7 @@ const sampleAdmin = {
         { i: 'fehlt-hb', n: 'Berghofen', b: 'b1', qv: '', qb: '', qm: '', qg: '', bb: [], a: [] },
     ],
     f: [],
+    s: [{ k: 'k1', p: 'metadata/k1/', h: '' }],
 }
 
 describe('flurStore', () => {

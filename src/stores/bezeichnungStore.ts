@@ -1,5 +1,6 @@
 import { defineStore } from 'pinia'
-import axios from 'axios'
+import { useFlurStore } from '@/stores/flurStore'
+import { fetchFromAllKreise } from '@/services/metadataService'
 
 export type BezeichnungExport = {
     g:string,
@@ -24,8 +25,9 @@ export const useBezeichnungStore = defineStore({
         this.bezeichnungen = []
         this.loading = true
         try {
-            this.bezeichnungen = await axios.get(import.meta.env.VITE_SERVER_URL+`/bezeichnungen.json?v=${__APP_VERSION__}`)
-                .then((response) => response.data) 
+            const folders = await useFlurStore().fetchKreisFolders()
+            const kreisExports = await fetchFromAllKreise<BezeichnungExport[]>(folders, 'bezeichnungen.json')
+            this.bezeichnungen = kreisExports.flat()
         } catch (error) {
           this.error = error
         } finally {

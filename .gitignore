@@ -107,6 +107,7 @@ dist
 /public/flure.json
 /public/bezeichnungen.json
 /public/*.json
+/public/metadata/
 /.claude
 /_bmad
 /_bmad-output/brainstorming

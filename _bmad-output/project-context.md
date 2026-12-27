@@ -28,7 +28,7 @@ _This file contains critical rules and patterns that AI agents must follow when 
 - **Lodash** 4.17.21 — imported as named sub-module (`import _debounce from 'lodash/debounce'`)
 - **vue3-treeselect** 0.1.10 + local vendored copy in `src/components/treeselect/` (JS, not TS)
 - **vue-easy-spinner** 0.1.0 — registered globally with prefix `easy`
-- **Data API**: JSON files fetched from `import.meta.env.VITE_SERVER_URL`; cache-busted with `?v=${__APP_VERSION__}`
+- **Data API**: JSON files fetched from `import.meta.env.VITE_SERVER_URL`; cache-busted with `?v=${__APP_VERSION__}`. Kataster metadata uses format v2 (genmap `docs/metadata-format-v2.md`): `metadata/index.json` plus one folder per Kreis; its URLs are built only in `src/services/metadataService.ts`
 
 ## Critical Implementation Rules
 
@@ -65,13 +65,22 @@ _This file contains critical rules and patterns that AI agents must follow when 
 - Watch `route.params` with `{ immediate: true }` to react to both initial load and navigation changes
 - Use `onBeforeRouteUpdate` for in-component route change handling where appropriate
 
+### Metadata Layout (format v2)
+
+- `metadata/index.json` — `k`, `b`, `g`, `f` (hierarchy, ordered by id; `flurStore` sorts by name / Flur number) and `s` (`[{k, p, h}]`, the folder of each Kreis). Never hard-code Kreise
+- `metadata/<kreis>/{allparzellen,eigentuemer,bezeichnungen}.json` — loaded from all Kreise and merged; `SearchView` loads only what the search type needs
+- `metadata/<kreis>/{parzellen_<gemeinde>_<flur>,mutterrollen_<gemeinde>,haeuserbuch_<gemeinde>}.json` — loaded on demand; the store gets the folder from `flurStore.fetchGemeindeFolder()`
+- `bb`/`box` are two-point boxes `[[minLng,minLat],[maxLng,maxLat]]`
+- The legacy files at the root (`admin.json`, ...) are no longer read
+
 ### Testing Rules
 
 - **Unit tests**: Vitest ^4.1.10 + @vue/test-utils + happy-dom (`test.environment` in `vite.config.ts`) — run with `npm test`
   - Test files live alongside source: `src/stores/*.spec.ts`, `src/services/*.spec.ts` (glob `src/**/*.spec.ts`)
   - Mock `axios` via factory: `vi.mock('axios', () => ({ default: { get: vi.fn() } }))` — use a real Pinia instance via `createPinia()` + `setActivePinia()` in `beforeEach`
+  - Metadata test data is a frozen, trimmed subset of real data in `tests/fixtures/metadata-v2/`; unit tests must not depend on anything under `public/`
   - Highest value targets already covered: `infoService`, `quellenService`, `searchService` (SearchResult), `parzelleStore`
-- **E2E tests**: Playwright ^1.44 in `e2e/` — the app runs fully against `public/` mock data with empty `VITE_SERVER_URL`, so no backend is needed; Mapbox tiles require an API key but DOM content is testable without tile rendering
+- **E2E tests**: Playwright ^1.44 in `e2e/` — the app runs fully against `public/` mock data (metadata in the git-ignored `public/metadata/`) with empty `VITE_SERVER_URL`, so no backend is needed; Mapbox tiles require an API key but DOM content is testable without tile rendering
 - Type checking is a separate gate covering three projects: `npm run type-check` runs `vue-tsc --noEmit` for `src` (root tsconfig) plus `-p tsconfig.config.json` (Vite/Vitest config) and `-p e2e/tsconfig.json` (Playwright tests); all three enable `strict` + `verbatimModuleSyntax`
 
 ### Code Quality & Style Rules
@@ -89,7 +98,7 @@ _This file contains critical rules and patterns that AI agents must follow when 
 - **Dev server**: `npm run dev` (Vite, default port)
 - **Staging preview**: `npm run data-preview` — runs on port 4173 with `--mode staging` (uses `.env.staging` for `VITE_SERVER_URL`)
 - **Production build**: `npm run build` — runs `vue-tsc --noEmit` and `vite build` in parallel via `npm-run-all`
-- **`VITE_SERVER_URL`** is empty by default — when empty, axios requests resolve to the Vite dev server root, which serves `public/` as static files; the `public/` directory contains a full set of real JSON fixtures (`admin.json`, `bezeichnungen.json`, `eigentuemer.json`, `parzellen_*`, `mutterrollen_*`, etc.) so the app is fully functional with no backend; set `VITE_SERVER_URL` in `.env` only to point at an external data server. **In production, `VITE_SERVER_URL` is also intentionally left empty** — the built app and its data JSON files are served from the same domain (relative paths), so the behaviour is identical to dev with no URL prefix needed.
+- **`VITE_SERVER_URL`** is empty by default — when empty, axios requests resolve to the Vite dev server root, which serves `public/` as static files; the local, uncommitted `public/metadata/` directory holds a full set of real v2 metadata (fragment folders from `KATASTER_PATH/out_metadata_kreise/` plus the index from genmap `metadata-assemble --format v2`) so the app is fully functional with no backend; set `VITE_SERVER_URL` in `.env` only to point at an external data server. **In production, `VITE_SERVER_URL` is also intentionally left empty** — the built app and its data JSON files are served from the same domain (relative paths), so the behaviour is identical to dev with no URL prefix needed.
 - **Version** is taken from `package.json` `"version"` field (`npm_package_version`) and exposed as `__APP_VERSION__` — bump `package.json` version when releasing; the value is appended as `?v=` on all data JSON requests for cache busting
 - No CI/CD config detected in the repository
 - Git branch: working on `main` directly (no feature branch convention observed)

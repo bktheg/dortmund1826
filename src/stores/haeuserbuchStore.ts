@@ -1,5 +1,6 @@
 import { defineStore } from 'pinia'
-import axios from 'axios'
+import { useFlurStore } from '@/stores/flurStore'
+import { fetchMetadata } from '@/services/metadataService'
 
 type HaeuserbuchExport = {
     b:HaeuserbuchBuildingExport[], // buildings
@@ -142,8 +143,8 @@ export const useHaeuserbuchStore = defineStore({
         }
         this.loading.add(gemeinde)
         try {
-            const hbExport = await axios.get(import.meta.env.VITE_SERVER_URL+`/haeuserbuch_${gemeinde}.json?v=${__APP_VERSION__}`)
-                .then((response) => response.data) as HaeuserbuchExport
+            const folder = await useFlurStore().fetchGemeindeFolder(gemeinde)
+            const hbExport = await fetchMetadata<HaeuserbuchExport>(`${folder}haeuserbuch_${gemeinde}.json`)
 
             const buildings = hbExport.b?.map(r => 
                 new HaeuserbuchBuilding(r.i, r.n, r.o, r.s, mapBuildingInfo(r.f), r.b.map(e => mapBuildingInfo(e)), r.e.map(e => mapYearInfo(e)), r.a.map(e => mapYearInfo(e)), r.l)

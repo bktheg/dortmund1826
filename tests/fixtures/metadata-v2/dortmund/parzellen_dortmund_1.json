@@ -1,0 +1,44 @@
+[
+    {
+        "n": "1",
+        "r": "28.5.1",
+        "f": "21.54.0",
+        "e": "Brügmann, Hauptmann und Consorten zu Dortmund",
+        "a": "160",
+        "k": "15m=1 rest 2",
+        "l": "Stockhei",
+        "t": "Holzung",
+        "p": [
+            7.5013,
+            51.5306
+        ]
+    },
+    {
+        "n": "10",
+        "r": "4.16.10",
+        "f": "1.162.0",
+        "e": "Bauerschaft=Burg zu Dortmund",
+        "a": "38",
+        "k": "4",
+        "l": "Landwehr",
+        "t": "Acker",
+        "p": [
+            7.4726,
+            51.5433
+        ]
+    },
+    {
+        "n": "11",
+        "r": "2.21.11",
+        "f": "1.24.50",
+        "e": "Bauerschaft=Burg zu Dortmund",
+        "a": "38",
+        "k": "4",
+        "l": "Landwehr",
+        "t": "Acker",
+        "p": [
+            7.4708,
+            51.5436
+        ]
+    }
+]

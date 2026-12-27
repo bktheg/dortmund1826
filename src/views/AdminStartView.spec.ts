@@ -26,6 +26,7 @@ const adminExport = {
         { i: 'hoerde', n: 'Hörde', b: 'hoerde', qv: '', qb: '', qm: '', qg: '', bb: ring(7.48, 51.47, 7.51, 51.50), a: [] },
     ],
     f: [],
+    s: [{ k: 'dortmund', p: 'metadata/dortmund/', h: '' }],
 }
 
 function makeEmitter() {
@@ -63,7 +64,7 @@ describe('AdminStartView', () => {
         setActivePinia(createPinia())
         vi.clearAllMocks()
         vi.mocked(axios.get).mockImplementation((url: string) => {
-            if (url.includes('/admin.json')) return Promise.resolve({ data: adminExport })
+            if (url.includes('/metadata/index.json')) return Promise.resolve({ data: adminExport })
             return Promise.reject(new Error(`unexpected request: ${url}`))
         })
     })
@@ -124,7 +125,7 @@ describe('AdminStartView', () => {
         expect(highlightCalls(emitter)).toHaveLength(0)
     })
 
-    it('does not move the map when admin.json fails to load', async () => {
+    it('does not move the map when the metadata index fails to load', async () => {
         vi.mocked(axios.get).mockRejectedValue(new Error('network'))
 
         const { router, emitter } = await mountAt('/g/hoerde')
@@ -142,6 +143,15 @@ describe('AdminStartView', () => {
         await flushPromises()
 
         expect(router.currentRoute.value.name).toBe('prev')
+    })
+
+    it('fits the map to a two-point bbox', async () => {
+        const gemeinde = { ...adminExport.g[2], bb: [[7.48, 51.47], [7.51, 51.50]] }
+        vi.mocked(axios.get).mockResolvedValue({ data: { ...adminExport, g: [gemeinde] } })
+
+        const { emitter } = await mountAt('/g/hoerde')
+
+        expect(highlightCalls(emitter)).toEqual([['map-highlight-location', { location: [[7.48, 51.47], [7.51, 51.50]] }]])
     })
 
     it('accepts an upper-case type letter', async () => {

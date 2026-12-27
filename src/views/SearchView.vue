@@ -25,10 +25,9 @@
     const { fetchFlure } = useFlurStore()
     const { fetchBezeichnungen } = useBezeichnungStore()
     const { fetchEigentuemer } = useEigentuemerStore()
+    const { fetchAllParzellen } = useAllParzellenStore()
 
     fetchFlure()
-    fetchBezeichnungen()
-    fetchEigentuemer()
 
     type TreeselectValue = {
         label: string
@@ -83,6 +82,7 @@
         hiddenTypes.value = unserializeHidden(router.currentRoute.value.query.hide)
         hiddenTypesFor = searchType.value
 
+        fetchSearchData();
         search();
     })
 
@@ -196,6 +196,7 @@
         // Start loading the layer's data as soon as its search is picked, not only
         // once the first character is typed.
         activeLayerSearch.value?.prefetch()
+        fetchSearchData()
         search()
     })
     watch(loading, (newValue) => {
@@ -206,6 +207,24 @@
 
     function limitText(count:number) {
         return `+${count}`
+    }
+    function fetchSearchData() {
+        if( searchType.value == "lage" ) {
+            fetchBezeichnungen()
+        }
+        else if( searchType.value == "owner" ) {
+            fetchEigentuemer()
+        }
+        else if( searchType.value == "parzelle" ) {
+            fetchAllParzellen()
+            fetchEigentuemer()
+        }
+    }
+    // Also retries a failed load. Not part of search(): the loading watcher calls
+    // that one, which would repeat a failing request forever.
+    function searchByUser() {
+        fetchSearchData()
+        search()
     }
     function search() {
         if( searchtext.value && searchDebounce.value ) {
@@ -272,11 +291,7 @@
             return [];
         }
 
-        if( searchType.value == "parzelle" ) {
-            const allParzellenStore = useAllParzellenStore();
-            allParzellenStore.fetchAllParzellen();
-        }
-        else if( searchType.value == "haeuserbuch" ) {
+        if( searchType.value == "haeuserbuch" ) {
             const haeuserbuchStore = useHaeuserbuchStore()
             const flurStore = useFlurStore()
             flurStore.gemeinden.filter(g => g.haeuserbuch).forEach(g => haeuserbuchStore.fetchHaeuserbuch(g.id))
@@ -497,8 +512,8 @@
                 </template>
             </section>
             <section class="searchinput">
-                <input class="text" type="text" placeholder="Suchbegriff eingeben" v-model="searchtext" @keyup="search()"/>
-                <input class="button" type="submit" value="Suchen" @click="search()"/>
+                <input class="text" type="text" placeholder="Suchbegriff eingeben" v-model="searchtext" @keyup="searchByUser()"/>
+                <input class="button" type="submit" value="Suchen" @click="searchByUser()"/>
             </section>
             <section class="searchoptions">
                 <label v-if="phoneticApplies" :title="PHONETIC_TITLE">

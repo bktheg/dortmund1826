@@ -14,6 +14,7 @@ const adminExport = {
     b: [{ i: 'bgm-dortmund', n: 'Dortmund', k: 'kreis-dortmund', a: [] }],
     g: [{ i: 'gem01', n: 'Gemeinde 1', b: 'bgm-dortmund', qv: '', qb: '', qm: '', qg: '', bb: [], a: [], hb: true }],
     f: [{ g: 'gem01', n: 1, name: 'Innenstadt', qmap: '', box: [], lt: '' }],
+    s: [{ k: 'kreis-dortmund', p: 'metadata/kreis-dortmund/', h: '' }],
 }
 
 function parzelleExport(overrides: Record<string, unknown> = {}) {
@@ -48,7 +49,7 @@ describe('ParzelleView subareas table', () => {
 
     it('does not render the subareas block when the parcel has no subareas', async () => {
         vi.mocked(axios.get).mockImplementation((url: string) => {
-            if (url.includes('/admin.json')) return Promise.resolve({ data: adminExport })
+            if (url.includes('/metadata/index.json')) return Promise.resolve({ data: adminExport })
             if (url.includes('/parzellen_')) return Promise.resolve({ data: [parzelleExport({ u: [] })] })
             return Promise.reject(new Error(`unexpected request: ${url}`))
         })
@@ -61,7 +62,7 @@ describe('ParzelleView subareas table', () => {
 
     it('renders only columns with data, and links Eigentümer to the mutterrolle route', async () => {
         vi.mocked(axios.get).mockImplementation((url: string) => {
-            if (url.includes('/admin.json')) return Promise.resolve({ data: adminExport })
+            if (url.includes('/metadata/index.json')) return Promise.resolve({ data: adminExport })
             if (url.includes('/parzellen_')) {
                 return Promise.resolve({
                     data: [parzelleExport({
@@ -92,7 +93,7 @@ describe('ParzelleView subareas table', () => {
 
     it('shows the Reinertrag column when at least one subarea has it', async () => {
         vi.mocked(axios.get).mockImplementation((url: string) => {
-            if (url.includes('/admin.json')) return Promise.resolve({ data: adminExport })
+            if (url.includes('/metadata/index.json')) return Promise.resolve({ data: adminExport })
             if (url.includes('/parzellen_')) {
                 return Promise.resolve({
                     data: [parzelleExport({
@@ -126,7 +127,7 @@ describe('ParzelleView area tooltips', () => {
 
     it('adds a square-meter title to the Größe values', async () => {
         vi.mocked(axios.get).mockImplementation((url: string) => {
-            if (url.includes('/admin.json')) return Promise.resolve({ data: adminExport })
+            if (url.includes('/metadata/index.json')) return Promise.resolve({ data: adminExport })
             if (url.includes('/parzellen_')) {
                 return Promise.resolve({
                     data: [parzelleExport({ f: '1.0.0', u: [{ e: 'Meyer, Fritz', a: '88', f: '0.5.0' }, { e: 'Schulte, Anna', a: '91' }] })]
@@ -153,7 +154,7 @@ describe('ParzelleView breadcrumb', () => {
 
     it('links Kreis, Bürgermeisterei and Gemeinde to the admin start URLs', async () => {
         vi.mocked(axios.get).mockImplementation((url: string) => {
-            if (url.includes('/admin.json')) return Promise.resolve({ data: adminExport })
+            if (url.includes('/metadata/index.json')) return Promise.resolve({ data: adminExport })
             if (url.includes('/parzellen_')) return Promise.resolve({ data: [parzelleExport()] })
             return Promise.resolve({ data: [] })
         })

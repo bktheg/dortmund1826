@@ -1,5 +1,5 @@
 import { defineStore } from 'pinia'
-import axios from 'axios'
+import { fetchMetadata, INDEX_PATH } from '@/services/metadataService'
 import type { InfoExport } from '@/services/infoService'
 import { mapInfos,Info } from '@/services/infoService'
 
@@ -8,6 +8,12 @@ type AdminExport = {
     g:GemeindeExport[], // Gemeinden
     b:BuergermeistereiExport[], // Buergermeistereien
     k:KreisExport[] // Kreise
+    s:KreisShardExport[] // Kreis shards
+}
+
+type KreisShardExport = {
+    k:string, // kreis
+    p:string // folder
 }
 
 type BuergermeistereiExport = {
@@ -88,6 +94,51 @@ export class Kreis {
 const NULL_KREIS = new Kreis('', '', [])
 const NULL_BMSTR = new Buergermeisterei('', '', NULL_KREIS, [])
 
+function byName(a:{name:string}, b:{name:string}):number {
+    return a.name.localeCompare(b.name, 'de')
+}
+
+function mapIndex(data:AdminExport) {
+    const kreise = data.k.map(k => new Kreis(k.i, k.n, mapInfos(k.a))).sort(byName)
+
+    const buergermeistereien:Buergermeisterei[] = []
+    for( const b of data.b ) {
+        const kreis = kreise.find(k => k.id == b.k)
+        if( !kreis ) {
+            console.log("Unbekannter Kreis", b.k);
+            continue;
+        }
+        buergermeistereien.push(new Buergermeisterei(b.i, b.n, kreis, mapInfos(b.a)))
+    }
+    buergermeistereien.sort((a,b) => kreise.indexOf(a.kreis)-kreise.indexOf(b.kreis) || byName(a,b))
+
+    const gemeinden:Gemeinde[] = []
+    for( const g of data.g ) {
+        const buergermeisterei = buergermeistereien.find(b => b.id == g.b)
+        if( !buergermeisterei ) {
+            console.log("Unbekannte Buergermeisterei", g.b);
+            continue;
+        }
+        gemeinden.push(new Gemeinde(g.i,g.n,buergermeisterei,g.qv,g.qb,g.qm,g.qg,g.bb, mapInfos(g.a),g.hb ?? false))
+    }
+    gemeinden.sort((a,b) => buergermeistereien.indexOf(a.buergermeisterei)-buergermeistereien.indexOf(b.buergermeisterei) || byName(a,b))
+
+    const flure:Flur[] = []
+    for( const f of data.f ) {
+        const gemeinde = gemeinden.find(g => g.id == f.g)
+        if( !gemeinde ) {
+            console.log("Unbekannte Gemeinde", f.g);
+            continue;
+        }
+        flure.push(new Flur(f.n,f.name,f.g,f.qmap,f.box,gemeinde,f.lt))
+    }
+    flure.sort((a,b) => gemeinden.indexOf(a.gemeinde)-gemeinden.indexOf(b.gemeinde) || a.nr-b.nr)
+
+    const kreisFolders = new Map(data.s.map(s => [s.k, s.p]))
+
+    return { kreise, buergermeistereien, gemeinden, flure, kreisFolders }
+}
+
 export const useFlurStore = defineStore({
     id: 'flur',
     state: () => ({
@@ -95,6 +146,8 @@ export const useFlurStore = defineStore({
         gemeinden: [] as Gemeinde[],
         buergermeistereien: [] as Buergermeisterei[],
         kreise: [] as Kreis[],
+        kreisFolders: new Map<string,string>(),
+        request: null as Promise<void>|null,
         loading: false,
         error: null as unknown,
     }),
@@ -135,50 +188,39 @@ export const useFlurStore = defineStore({
         }
     }, 
     actions: {
-        async fetchFlure() {
-            if( this.loading || this.flure.length > 0 ) {
-                return;
+        fetchFlure():Promise<void> {
+            if( this.request ) {
+                return this.request
             }
-            this.flure = []
-            this.gemeinden = []
+            if( this.kreisFolders.size > 0 ) {
+                return Promise.resolve()
+            }
             this.loading = true
-            try {
-                await axios.get(import.meta.env.VITE_SERVER_URL+`/admin.json?v=${__APP_VERSION__}`)
-                    .then((response) => response.data as AdminExport)
-                    .then((data) => {
-                        this.kreise = data.k.map(k => new Kreis(k.i, k.n, mapInfos(k.a)))
-                        for( const b of data.b ) {
-                            const kreis = this.kreise.find(k => k.id == b.k)
-                            if( !kreis ) {
-                                console.log("Unbekannter Kreis", b.k);
-                                continue;
-                            }
-                            this.buergermeistereien.push(new Buergermeisterei(b.i, b.n, kreis, mapInfos(b.a)))
-                        }
-
-                        for( const g of data.g ) {
-                            const buergermeisterei = this.buergermeistereien.find(b => b.id == g.b)
-                            if( !buergermeisterei ) {
-                                console.log("Unbekannte Buergermeisterei", g.b);
-                                continue;
-                            }
-                            this.gemeinden.push(new Gemeinde(g.i,g.n,buergermeisterei,g.qv,g.qb,g.qm,g.qg,g.bb, mapInfos(g.a),g.hb ?? false))
-                        }
-
-                        for( const f of data.f ) {
-                            const gemeinde = this.gemeinden.find(g => g.id == f.g)
-                            if( !gemeinde ) {
-                                console.log("Unbekannte Gemeinde", f.g);
-                                continue;
-                            }
-                            this.flure.push(new Flur(f.n,f.name,f.g,f.qmap,f.box,gemeinde,f.lt))
-                        }
-                    });
-            } catch (error) {
-                this.error = error
-            } finally {
-                this.loading = false
+            this.error = null
+            this.request = fetchMetadata<AdminExport>(INDEX_PATH)
+                .then(data => { Object.assign(this.$state, mapIndex(data)) })
+                .catch(error => { this.error = error })
+                .finally(() => {
+                    this.loading = false
+                    this.request = null
+                })
+            return this.request
+        },
+        async fetchKreisFolders():Promise<string[]> {
+            await this.fetchFlure()
+            if( this.error ) {
+                throw this.error
             }
+            return [...this.kreisFolders.values()]
+        },
+        async fetchGemeindeFolder(gemeindeId:string):Promise<string> {
+            await this.fetchKreisFolders()
+            const gemeinde = this.gemeinden.find(g => g.id == gemeindeId)
+            const folder = gemeinde && this.kreisFolders.get(gemeinde.buergermeisterei.kreis.id)
+            if( !folder ) {
+                throw new Error(`Unbekannte Gemeinde: ${gemeindeId}`)
+            }
+            return folder
         }
     }
   })

@@ -4,6 +4,7 @@ import { createRouter, createMemoryHistory } from 'vue-router'
 import { setActivePinia, createPinia } from 'pinia'
 import axios from 'axios'
 import LayerDetailsView from './LayerDetailsView.vue'
+import { useFlurStore } from '@/stores/flurStore'
 import { encodeAddressParam, type BuildingAddress } from '@/utils/buildingAddresses'
 
 vi.mock('axios', () => ({
@@ -70,9 +71,19 @@ function byStreetCalls(): number {
     return vi.mocked(axios.get).mock.calls.filter(c => String(c[0]).includes('by-street')).length
 }
 
+const indexExport = {
+    k: [{ i: 'k1', n: 'Kreis 1', a: [] }],
+    b: [{ i: 'b1', n: 'Bürgermeisterei 1', k: 'k1', a: [] }],
+    g: [{ i: 'dortmund', n: 'Dortmund', b: 'b1', qv: '', qb: '', qm: '', qg: '', bb: [], a: [], hb: true }],
+    f: [],
+    s: [{ k: 'k1', p: 'metadata/k1/', h: '' }],
+}
+
 describe('LayerDetailsView', () => {
-    beforeEach(() => {
+    beforeEach(async () => {
         setActivePinia(createPinia())
+        vi.mocked(axios.get).mockResolvedValueOnce({ data: indexExport })
+        await useFlurStore().fetchFlure()
         vi.clearAllMocks()
     })
 

@@ -1,0 +1,204 @@
+{
+    "k": [
+        {
+            "n": "Bochum",
+            "i": "bochum",
+            "a": []
+        },
+        {
+            "n": "Dortmund",
+            "i": "dortmund",
+            "a": []
+        }
+    ],
+    "b": [
+        {
+            "k": "dortmund",
+            "n": "Dortmund",
+            "i": "dortmund",
+            "a": [
+                {
+                    "t": "common",
+                    "a": {
+                        "t": "Stadt Dortmund mit den Gemeinden Cörne, Wambeln und Dorstfeld 6889 Einwohner, Gemeinde Huckarde 353 Einwohner. Insgesamt 7242 Einwohner. - Mallinckrodt, Bürgermeister - Brügmann, Beigeordneter.",
+                        "s": "Adreßbuch der Provinz Westfalen. Münster, 1829",
+                        "u": "https://nbn-resolving.org/urn:nbn:de:hbz:6:1-340961"
+                    }
+                }
+            ]
+        },
+        {
+            "k": "dortmund",
+            "n": "Hörde",
+            "i": "hoerde",
+            "a": [
+                {
+                    "t": "common",
+                    "a": {
+                        "t": "Stadt Hörde 1262 Einwohner, Kirchspiel Wellinghofen 1766 Einwohner, Kirchhörde 708 Einwohner, Barop 431 Einwohner, Eichlinghofen 415 Einwohner, Rüdinghausen 421 Einwohner, und Brackel 843 Einwohner, das Dorf Schüren, Kirchspiel Aplerbeck, 374 Einwohner, und die Bauerschaften Annen und Wullen, Kirchspiels Lütgendortmund, 619 Einwohner. Insgesamt 6839 Einwohner. Vahlkampf, Bürgermeister. - Oberstadt zu Brackel, Lieut. Spemann, Beigeordnete.",
+                        "s": "Adreßbuch der Provinz Westfalen. Münster, 1829",
+                        "u": "https://nbn-resolving.org/urn:nbn:de:hbz:6:1-340961"
+                    }
+                }
+            ]
+        },
+        {
+            "k": "bochum",
+            "n": "Witten",
+            "i": "witten",
+            "a": [
+                {
+                    "t": "common",
+                    "a": {
+                        "t": "Freiheit Witten 2054 Einwohner, Kirchspiel Langendreer 1236 Einwohner, Gemeinden Werne, Sonborn, Stockum u. Düren, Kirchspiels Lüttgendortmund (Kreises Dortmund) 862 Einwohner. Insgesamt 4152 Einwohner. Geisler zu Krengeldanz, Bürgermeister. - Berggeschworner Hardt zu WItten, Beigeordneter.",
+                        "s": "Adreßbuch der Provinz Westfalen. Münster, 1829",
+                        "u": "https://nbn-resolving.org/urn:nbn:de:hbz:6:1-340961"
+                    }
+                }
+            ]
+        }
+    ],
+    "g": [
+        {
+            "b": "dortmund",
+            "n": "Dortmund",
+            "i": "dortmund",
+            "qv": "StADo: 162/002-13, 162/002-14",
+            "qb": "StADo: 162/003-Dortmund-1, 162/003-Dortmund-2",
+            "qm": "StADo: 162/005-58, 162/005-59, 162/005-60",
+            "qg": "StADo: 162/007-38, 162/007-39, 162/007-40, 162/007-41, 162/007-42",
+            "bb": [
+                [
+                    7.4206,
+                    51.4853
+                ],
+                [
+                    7.5059,
+                    51.5466
+                ]
+            ],
+            "a": [],
+            "hb": true
+        },
+        {
+            "b": "hoerde",
+            "n": "Hörde",
+            "i": "hoerde",
+            "qv": "StADo: 162/002-18",
+            "qb": "StADo: 162/003-Hörde-1",
+            "qm": "StADo: 162/005-113",
+            "qg": "StADo: 162/007-70",
+            "bb": [
+                [
+                    7.4831,
+                    51.4754
+                ],
+                [
+                    7.5202,
+                    51.4959
+                ]
+            ],
+            "a": [],
+            "hb": false
+        },
+        {
+            "b": "witten",
+            "n": "Somborn",
+            "i": "somborn",
+            "qv": "StADo: 162/002-31",
+            "qb": "StADo: 162/003-Somborn-1",
+            "qm": "?",
+            "qg": "StADo: 162/007-132",
+            "bb": [
+                [
+                    7.3264,
+                    51.4806
+                ],
+                [
+                    7.3605,
+                    51.4978
+                ]
+            ],
+            "a": [],
+            "hb": false
+        }
+    ],
+    "f": [
+        {
+            "g": "dortmund",
+            "n": 1,
+            "name": "Österholz",
+            "qmap": "StADo: 162-001/Dortmund-79",
+            "box": [
+                [
+                    7.4552,
+                    51.523
+                ],
+                [
+                    7.5036,
+                    51.5443
+                ]
+            ]
+        },
+        {
+            "g": "hoerde",
+            "n": 1,
+            "name": "Stadt",
+            "qmap": "StADo: 162-001/Hörde-21",
+            "box": [
+                [
+                    7.4943,
+                    51.4877
+                ],
+                [
+                    7.5054,
+                    51.4951
+                ]
+            ]
+        },
+        {
+            "g": "somborn",
+            "n": 1,
+            "name": "Somborn",
+            "qmap": "StADo: 162-001/Somborn-10",
+            "box": [
+                [
+                    7.3266,
+                    51.4806
+                ],
+                [
+                    7.3513,
+                    51.493
+                ]
+            ]
+        },
+        {
+            "g": "somborn",
+            "n": 2,
+            "name": "Lindenthal",
+            "qmap": "StADo: 162-001/Somborn-11",
+            "box": [
+                [
+                    7.334,
+                    51.4877
+                ],
+                [
+                    7.3602,
+                    51.4978
+                ]
+            ]
+        }
+    ],
+    "s": [
+        {
+            "k": "bochum",
+            "p": "metadata/bochum/",
+            "h": "ab3cc7d4da591d0fd83a42a63011b842be4a0b7982d2868a9c64825b8cea460c"
+        },
+        {
+            "k": "dortmund",
+            "p": "metadata/dortmund/",
+            "h": "b79c68774107bc8543fd04fed7d1d955d6b47d48a25a4a5c1e1daabfb6aba8cb"
+        }
+    ]
+}

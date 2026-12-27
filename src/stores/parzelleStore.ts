@@ -1,5 +1,6 @@
 import { defineStore, storeToRefs } from 'pinia'
-import axios from 'axios'
+import { useFlurStore } from '@/stores/flurStore'
+import { fetchMetadata } from '@/services/metadataService'
 import type { InfoExport } from '@/services/infoService'
 import { mapInfos,Info } from '@/services/infoService'
 
@@ -80,9 +81,9 @@ export const useParzelleStore = defineStore({
         }
         this.loading.add(loadingId);
         try {
-            const parzellenExport = await axios.get(import.meta.env.VITE_SERVER_URL+`/parzellen_${gemeinde}_${flur}.json?v=${__APP_VERSION__}`)
-                .then((response) => response.data) as ParzelleExport[]
-                
+            const folder = await useFlurStore().fetchGemeindeFolder(gemeinde)
+            const parzellenExport = await fetchMetadata<ParzelleExport[]>(`${folder}parzellen_${gemeinde}_${flur}.json`)
+
             const result:Parzelle[] = [];
             for( const p of parzellenExport ) {
                 const infos = mapInfos(p.i);

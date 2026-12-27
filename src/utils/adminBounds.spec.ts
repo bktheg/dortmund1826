@@ -40,6 +40,14 @@ describe('adminBounds', () => {
         expect(adminBounds('g', 'dortmund', gemeinden)).not.toEqual(adminBounds('k', 'dortmund', gemeinden))
     })
 
+    it('covers two-point boxes of the metadata format v2', () => {
+        const boxes = [
+            gemeinde('aplerbeck', bmAplerbeck, [[7.54, 51.47], [7.58, 51.51]] as unknown as number[]),
+            gemeinde('asseln', bmAplerbeck, [[7.56, 51.51], [7.60, 51.55]] as unknown as number[]),
+        ]
+        expect(adminBounds('b', 'aplerbeck', boxes)).toEqual([[7.54, 51.47], [7.60, 51.55]])
+    })
+
     it('returns null for an unknown id', () => {
         expect(adminBounds('g', 'xyz', gemeinden)).toBeNull()
     })

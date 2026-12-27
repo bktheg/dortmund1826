@@ -1,5 +1,6 @@
 import { defineStore } from 'pinia'
-import axios from 'axios'
+import { useFlurStore } from '@/stores/flurStore'
+import { fetchMetadata } from '@/services/metadataService'
 
 type MutterrolleRowExport = {
     f:number, // flurNr
@@ -54,11 +55,11 @@ export const useMutterrolleStore = defineStore({
         }
         this.loading.add(gemeinde)
         try {
-            const mutterrollenExport = await axios.get(import.meta.env.VITE_SERVER_URL+`/mutterrollen_${gemeinde}.json?v=${__APP_VERSION__}`)
-                .then((response) => response.data)
+            const folder = await useFlurStore().fetchGemeindeFolder(gemeinde)
+            const mutterrollenExport = await fetchMetadata<Record<string,MutterrolleExport>>(`${folder}mutterrollen_${gemeinde}.json`)
             const result = new Map<string,Mutterrolle>();
             for( const artikelNr in mutterrollenExport ) {
-                const mutterrolleExport = mutterrollenExport[artikelNr] as MutterrolleExport;              
+                const mutterrolleExport = mutterrollenExport[artikelNr];
 
                 const rows = mutterrolleExport.r?.map(r => new MutterrolleRow(r.f, r.p, r.a, r.t, r.k, r.l, r.e, r.x));
                 rows?.sort(sortMutterrolleRow);

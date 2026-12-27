@@ -1,5 +1,6 @@
 import { defineStore } from 'pinia'
-import axios from 'axios'
+import { useFlurStore } from '@/stores/flurStore'
+import { fetchFromAllKreise } from '@/services/metadataService'
 
 type AllParzellenExport = {
     n:string, // nr
@@ -26,16 +27,22 @@ export const useAllParzellenStore = defineStore({
         this.loading = true
         this.parzellen = []
         try {
-            const parzellenExport = await axios.get(import.meta.env.VITE_SERVER_URL+`/allparzellen.json?v=${__APP_VERSION__}`)
-                .then((response) => response.data)
+            const flurStore = useFlurStore()
+            const folders = await flurStore.fetchKreisFolders()
+            const kreisExports = await fetchFromAllKreise<Record<string,Record<string,AllParzellenExport[]>>>(folders, 'allparzellen.json')
             const parzellenResult = []
-            for( const gemeinde in parzellenExport ) {
-                for( const flur in parzellenExport[gemeinde] ) {
-                    for( const p of (parzellenExport[gemeinde][flur] as AllParzellenExport[]) ) {
-                        parzellenResult.push(new Parzelle(gemeinde, parseInt(flur), p.n, p.a, p.p))
+            for( const parzellenExport of kreisExports ) {
+                for( const gemeinde in parzellenExport ) {
+                    for( const flur in parzellenExport[gemeinde] ) {
+                        for( const p of parzellenExport[gemeinde][flur] ) {
+                            parzellenResult.push(new Parzelle(gemeinde, parseInt(flur), p.n, p.a, p.p))
+                        }
                     }
                 }
             }
+            // Hits are listed and capped in store order: the Gemeinden as in the admin hierarchy
+            const position = new Map(flurStore.gemeinden.map((g, i) => [g.id, i]))
+            parzellenResult.sort((a,b) => (position.get(a.gemeindeId) ?? 0) - (position.get(b.gemeindeId) ?? 0))
             this.parzellen = parzellenResult;
         } catch (error) {
           this.error = error

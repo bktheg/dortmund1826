@@ -1,0 +1,64 @@
+{
+    "b": [
+        {
+            "i": "Adolfstraße_1_229b XI",
+            "n": "1",
+            "o": "229b XI",
+            "s": "Adolfstraße",
+            "f": {
+                "t": 0,
+                "x": "Flur 15 Nr. 369/191",
+                "s": []
+            },
+            "b": [],
+            "e": [
+                {
+                    "y": "n. 1850",
+                    "x": "Wilhelm Schürmann",
+                    "s": []
+                }
+            ],
+            "a": []
+        },
+        {
+            "i": "Adolfstraße_3_229b X",
+            "n": "3",
+            "o": "229b X",
+            "s": "Adolfstraße",
+            "f": {
+                "t": 0,
+                "x": "Flur 15 Nr. 377/191",
+                "s": []
+            },
+            "b": [],
+            "e": [
+                {
+                    "y": "n. 1850",
+                    "x": "Th. H. Quadbeck, Steinhauer",
+                    "s": []
+                }
+            ],
+            "a": []
+        }
+    ],
+    "t": [
+        {
+            "i": "Adolfstraße",
+            "n": "Adolfstraße",
+            "b": [
+                {
+                    "y": "1858",
+                    "x": "1858 so benannt",
+                    "s": []
+                },
+                {
+                    "x": "Die Straße ist erst nach 1850 entstanden. Das Gelände, Obstgarten am Eisenmarkt, früher am Eselsmarkt, ist in dem vormaligen Beurhaushof [Eisenmarkt 1] mitenthalten.",
+                    "s": []
+                }
+            ]
+        }
+    ],
+    "q": "Dortmunder Häuserbuch, Robert von den Berken, 1927",
+    "u": "https://nbn-resolving.org/urn:nbn:de:hbz:6:1-8118",
+    "s": []
+}

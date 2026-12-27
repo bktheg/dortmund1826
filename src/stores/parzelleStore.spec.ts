@@ -2,6 +2,7 @@ import { describe, it, expect, beforeEach, vi } from 'vitest'
 import { setActivePinia, createPinia } from 'pinia'
 import { useParzelleStore, Parzelle } from './parzelleStore'
 import axios from 'axios'
+import { useFlurStore } from './flurStore'
 
 vi.mock('axios', () => ({
     default: { get: vi.fn() }
@@ -22,9 +23,19 @@ const sampleExport = {
     u: [],
 }
 
+const indexExport = {
+    k: [{ i: 'k1', n: 'Kreis 1', a: [] }],
+    b: [{ i: 'b1', n: 'Bürgermeisterei 1', k: 'k1', a: [] }],
+    g: [{ i: 'gem01', n: 'Gemeinde 1', b: 'b1', qv: '', qb: '', qm: '', qg: '', bb: [], a: [] }],
+    f: [],
+    s: [{ k: 'k1', p: 'metadata/k1/', h: '' }],
+}
+
 describe('parzelleStore', () => {
-    beforeEach(() => {
+    beforeEach(async () => {
         setActivePinia(createPinia())
+        vi.mocked(axios.get).mockResolvedValueOnce({ data: indexExport })
+        await useFlurStore().fetchFlure()
         vi.clearAllMocks()
     })
 
