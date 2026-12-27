@@ -104,8 +104,6 @@ dist
 .tern-port
 
 /.vscode
-/public/flure.json
-/public/bezeichnungen.json
 /public/*.json
 /public/metadata/
 /.claude

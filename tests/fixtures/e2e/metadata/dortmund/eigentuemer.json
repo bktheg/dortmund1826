@@ -1,0 +1,26 @@
+{
+    "dortmund": [
+        {
+            "id": "160",
+            "n": "Brügmann, Hauptmann und Consorten zu Dortmund"
+        },
+        {
+            "id": "38",
+            "n": "Bauerschaft=Burg zu Dortmund"
+        }
+    ],
+    "hoerde": [
+        {
+            "id": "223",
+            "n": "Rühl, Friedr. Wilhlm zu Hörde"
+        },
+        {
+            "id": "264",
+            "n": "Spemann, Erben zu Hörde"
+        },
+        {
+            "id": "302",
+            "n": "Wormstall, Karl zu Hörde"
+        }
+    ]
+}

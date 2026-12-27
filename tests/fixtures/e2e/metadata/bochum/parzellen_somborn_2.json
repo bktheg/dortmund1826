@@ -1,0 +1,44 @@
+[
+    {
+        "n": "1",
+        "r": "53.23.2",
+        "f": "11.171.50",
+        "e": "Feldhöfer, Died. Hein. zu Sonborn",
+        "a": "5",
+        "k": "5.175m=1 rest 2",
+        "l": "aufm Rüggen",
+        "t": "Acker",
+        "p": [
+            7.3515,
+            51.4892
+        ]
+    },
+    {
+        "n": "10",
+        "r": "35.6.10",
+        "f": "8.86.50",
+        "e": "Strunk, Joh. Heinr. zu Sonborn",
+        "a": "30",
+        "k": "2.148m=1 2.149m=2 rest 3",
+        "l": "auf der [Stasbacker]",
+        "t": "Wiese",
+        "p": [
+            7.3496,
+            51.4919
+        ]
+    },
+    {
+        "n": "100",
+        "r": "1.19.0",
+        "f": "0.70.0",
+        "e": "Strunk, Joh. Heinr. zu Sonborn",
+        "a": "30",
+        "k": "2",
+        "l": "hinterm Garten",
+        "t": "Acker",
+        "p": [
+            7.3477,
+            51.4936
+        ]
+    }
+]

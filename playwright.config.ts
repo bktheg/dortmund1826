@@ -4,12 +4,13 @@ export default defineConfig({
     testDir: './e2e',
     timeout: 60000,
     use: {
-        baseURL: 'http://localhost:5173',
+        baseURL: 'http://localhost:5174',
     },
     webServer: {
-        command: 'npm run dev',
-        url: 'http://localhost:5173',
-        reuseExistingServer: !process.env.CI,
+        // Own mode and port: e2e runs against tests/fixtures/e2e, never against a running dev server
+        command: 'npm run dev -- --mode e2e --port 5174 --strictPort',
+        url: 'http://localhost:5174',
+        reuseExistingServer: false,
     },
     projects: [
         {

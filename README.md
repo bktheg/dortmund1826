@@ -35,6 +35,17 @@ npm install
 npm run dev
 ```
 
+No local data is needed: the dev server (and `npm run preview`) forwards all data and tile requests to https://dortmund1826.de, so both need a network connection. To use another data server, set `VITE_SERVER_URL` in `.env`.
+
+### Tests
+
+```sh
+npm test
+npm run test:e2e
+```
+
+The E2E tests run against the committed test data in `tests/fixtures/e2e/`.
+
 ### Start data preview mode
 Requires a local genmap (https://github.com/bktheg/genmap) installation running in preview mode.
 

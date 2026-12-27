@@ -76,11 +76,11 @@ _This file contains critical rules and patterns that AI agents must follow when 
 ### Testing Rules
 
 - **Unit tests**: Vitest ^4.1.10 + @vue/test-utils + happy-dom (`test.environment` in `vite.config.ts`) — run with `npm test`
-  - Test files live alongside source: `src/stores/*.spec.ts`, `src/services/*.spec.ts` (glob `src/**/*.spec.ts`)
+  - Test files live alongside source: `src/stores/*.spec.ts`, `src/services/*.spec.ts` (glob `src/**/*.spec.ts`; dev server helpers in `vite/*.spec.ts`)
   - Mock `axios` via factory: `vi.mock('axios', () => ({ default: { get: vi.fn() } }))` — use a real Pinia instance via `createPinia()` + `setActivePinia()` in `beforeEach`
   - Metadata test data is a frozen, trimmed subset of real data in `tests/fixtures/metadata-v2/`; unit tests must not depend on anything under `public/`
   - Highest value targets already covered: `infoService`, `quellenService`, `searchService` (SearchResult), `parzelleStore`
-- **E2E tests**: Playwright ^1.44 in `e2e/` — the app runs fully against `public/` mock data (metadata in the git-ignored `public/metadata/`) with empty `VITE_SERVER_URL`, so no backend is needed; Mapbox tiles require an API key but DOM content is testable without tile rendering
+- **E2E tests**: Playwright ^1.44 in `e2e/` — Playwright starts its own server (`--mode e2e`, port 5174) which serves the data paths from the committed fixtures in `tests/fixtures/e2e/` (mirrors the server paths, trimmed real data, missing file = 404). Extend these fixtures when a test needs more data; never rely on `public/` or production. Mapbox tiles require an API key but DOM content is testable without tile rendering
 - Type checking is a separate gate covering three projects: `npm run type-check` runs `vue-tsc --noEmit` for `src` (root tsconfig) plus `-p tsconfig.config.json` (Vite/Vitest config) and `-p e2e/tsconfig.json` (Playwright tests); all three enable `strict` + `verbatimModuleSyntax`
 
 ### Code Quality & Style Rules
@@ -95,10 +95,10 @@ _This file contains critical rules and patterns that AI agents must follow when 
 
 ### Development Workflow Rules
 
-- **Dev server**: `npm run dev` (Vite, default port)
+- **Dev server**: `npm run dev` (Vite, default port); `npm run preview` serves the built `dist/` on port 4173
 - **Staging preview**: `npm run data-preview` — runs on port 4173 with `--mode staging` (uses `.env.staging` for `VITE_SERVER_URL`)
 - **Production build**: `npm run build` — runs `vue-tsc --noEmit` and `vite build` in parallel via `npm-run-all`
-- **`VITE_SERVER_URL`** is empty by default — when empty, axios requests resolve to the Vite dev server root, which serves `public/` as static files; the local, uncommitted `public/metadata/` directory holds a full set of real v2 metadata (fragment folders from `KATASTER_PATH/out_metadata_kreise/` plus the index from genmap `metadata-assemble --format v2`) so the app is fully functional with no backend; set `VITE_SERVER_URL` in `.env` only to point at an external data server. **In production, `VITE_SERVER_URL` is also intentionally left empty** — the built app and its data JSON files are served from the same domain (relative paths), so the behaviour is identical to dev with no URL prefix needed.
+- **Data sources**: `VITE_SERVER_URL` is empty by default (also without a `.env` file), so data URLs are relative. In dev and preview, `vite/devData.ts` proxies `/metadata/`, `/adressdaten/` and `/tilesets/` to https://dortmund1826.de and rewrites the tile URLs in `tilejson.json` (production sends no CORS headers). In `data-preview` (mode `staging`) there is no proxy. In production the built app and its data are served from the same domain. No data files belong in `public/`
 - **Version** is taken from `package.json` `"version"` field (`npm_package_version`) and exposed as `__APP_VERSION__` — bump `package.json` version when releasing; the value is appended as `?v=` on all data JSON requests for cache busting
 - No CI/CD config detected in the repository
 - Git branch: working on `main` directly (no feature branch convention observed)

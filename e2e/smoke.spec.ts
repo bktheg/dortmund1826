@@ -80,7 +80,7 @@ test('quellen view renders static content', async ({ page }) => {
 })
 
 test('haeuserbuch view renders building entry', async ({ page }) => {
-    // Building id "Adolfstraße_1_229b XI" from public/haeuserbuch_dortmund.json
+    // Building id "Adolfstraße_1_229b XI" from tests/fixtures/e2e
     await page.goto('/haeuserbuch/dortmund/Adolfstra%C3%9Fe_1_229b%20XI')
     await expect(page.locator('#contentview')).toBeVisible({ timeout: 10000 })
     await expect(page.locator('#contentview')).toContainText('Eintrag im Häuserbuch', { timeout: 15000 })
