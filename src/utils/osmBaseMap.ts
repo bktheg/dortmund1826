@@ -1,4 +1,4 @@
-// OSMF Shortbread vector tiles as an alternative "Heute" base map (preview / data-preview only).
+// OSMF Shortbread vector tiles as the "Heute" base map.
 // Policy: https://operations.osmfoundation.org/policies/vector/
 import { VectorLayer } from '@/models/mapLayer'
 
@@ -70,18 +70,6 @@ export function getOsmBaseLayerDefinitions(): any[] {
               'text-size': ['match', ['get', 'kind'], ['city', 'town'], 16, 12] },
           paint: { 'text-color': '#444444', 'text-halo-color': '#ffffff', 'text-halo-width': 1.5 } },
     ]
-}
-
-/**
- * Preview mode drops the Mapbox style's own content: every style layer whose id does not start
- * with "kataster" (case-insensitive) is removed. "Heute" is then provided by createOsmLayer().
- */
-export function removeNonKatasterLayers(map: any): void {
-    for (const id of Object.keys(map.style._layers)) {
-        if (!id.toLowerCase().startsWith('kataster')) {
-            map.removeLayer(id)
-        }
-    }
 }
 
 /** The OSM base map as a stand-alone, sortable vector layer (own source, own style layers). */

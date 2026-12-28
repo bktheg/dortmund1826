@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeEach, vi } from 'vitest'
-import { WmsLayer, VectorLayer, StaticLayer, ALWAYS_OFF } from './mapLayer'
+import { WmsLayer, VectorLayer, StaticLayer } from './mapLayer'
 
 function makeMockMap(existingLayers: string[] = [], existingStyleLayers: Record<string, any> = {}) {
     const layerIds = new Set(existingLayers)
@@ -232,7 +232,7 @@ describe('VectorLayer', () => {
     })
 })
 
-describe('StaticLayer — 1826 (kataster prefix)', () => {
+describe('StaticLayer — visibility of parent style layers', () => {
     const mockStyleLayers = {
         'kataster-areas': {},
         'kataster-areas-fill': {},
@@ -285,118 +285,16 @@ describe('StaticLayer — 1826 (kataster prefix)', () => {
         expect(() => layer.show(null)).not.toThrow()
     })
 
+    it('leaves stacking and ghosting to the parent', () => {
+        layer.reposition(map, 'some-anchor')
+        layer.setEmphasis(map, false)
+        expect(map.moveLayer).not.toHaveBeenCalled()
+        expect(map.setPaintProperty).not.toHaveBeenCalled()
+        expect(layer.sortable).toBe(false)
+    })
+
     it('getAnchorId returns undefined', () => {
         expect(layer.getAnchorId()).toBeUndefined()
-    })
-
-    it('reposition is a no-op — does not call moveLayer', () => {
-        layer.reposition(map, 'some-anchor')
-        expect(map.moveLayer).not.toHaveBeenCalled()
-    })
-})
-
-describe('StaticLayer — sortable reposition', () => {
-    const mockStyleLayers = {
-        'roads': {},
-        'kataster-areas': {},
-        'kataster-gemeindegrenzen': {},
-        'Kataster-Kulturarten': {},
-        'Kataster-Orte': {},
-        'post-kataster-label': {},
-    }
-
-    let layer: StaticLayer
-    let map: ReturnType<typeof makeMockMap>
-
-    beforeEach(() => {
-        layer = new StaticLayer('1826', '1826', 0, 24, (id) => id.startsWith('kataster-'), undefined, true)
-        map = makeMockMap([], mockStyleLayers)
-    })
-
-    it('reposition does not call moveLayer — kataster layers are never moved', () => {
-        layer.reposition(map, 'some-anchor')
-        expect(map.moveLayer).not.toHaveBeenCalled()
-    })
-
-    it('reposition caches the floor anchor (first matching style layer)', () => {
-        layer.reposition(map, 'some-anchor')
-        expect(layer.getAnchorId()).toBe('kataster-areas')
-    })
-
-    it('reposition is a no-op and getAnchorId stays undefined when no style layers match', () => {
-        const mapNoKataster = makeMockMap([], { 'roads': {} })
-        layer.reposition(mapNoKataster, 'some-anchor')
-        expect(mapNoKataster.moveLayer).not.toHaveBeenCalled()
-        expect(layer.getAnchorId()).toBeUndefined()
-    })
-
-    it('sortable=false StaticLayer reposition is a no-op even when style layers match', () => {
-        const nonSortable = new StaticLayer('heute', 'Heute', 0, 24, (id) => !id.startsWith('kataster-'))
-        nonSortable.reposition(map, 'some-anchor')
-        expect(map.moveLayer).not.toHaveBeenCalled()
-    })
-
-    it('getFloorAnchor returns the first (lowest) matching style layer', () => {
-        expect(layer.getFloorAnchor(map)).toBe('kataster-areas')
-    })
-
-    it('getFloorAnchor returns undefined when no style layers match', () => {
-        const mapNoKataster = makeMockMap([], { 'roads': {} })
-        expect(layer.getFloorAnchor(mapNoKataster)).toBeUndefined()
-    })
-
-    it('getCeilingAnchor returns the layer immediately above the last matching style layer', () => {
-        expect(layer.getCeilingAnchor(map)).toBe('post-kataster-label')
-    })
-
-    it('getCeilingAnchor returns undefined when the kataster block is at the top of the style', () => {
-        const mapKatasterAtTop = makeMockMap([], {
-            'roads': {},
-            'kataster-areas': {},
-            'Kataster-Orte': {},
-        })
-        expect(layer.getCeilingAnchor(mapKatasterAtTop)).toBeUndefined()
-    })
-
-    it('getCeilingAnchor ignores runtime vector/wms layers added after the kataster block', () => {
-        const mapRuntime = makeMockMap([], {
-            'kataster-areas': {},
-            'Kataster-Orte': {},
-            'vector-osm-labels-0': {},
-            'wms-uraufnahme-layer': {},
-        })
-        expect(layer.getCeilingAnchor(mapRuntime)).toBeUndefined()
-    })
-})
-
-describe('StaticLayer — alwaysOff guard', () => {
-    it('show skips alwaysOff entries even when they match the condition', () => {
-        // Heute condition matches anything non-kataster/non-wms, which includes ALWAYS_OFF entries
-        const heuteLayer = new StaticLayer('heute', 'Heute', 0, 24,
-            (id) => !id.startsWith('kataster-') && !id.startsWith('wms-'))
-        const mockStyleLayers: Record<string, any> = {
-            'roads': {},
-            [ALWAYS_OFF[0]]: {},   // 'country-label' — matches Heute condition but is alwaysOff
-        }
-        const map = makeMockMap([], mockStyleLayers)
-        heuteLayer.show(map)
-        const calls: string[] = map.setLayoutProperty.mock.calls.map((c: any[]) => c[0])
-        expect(calls).toContain('roads')
-        expect(calls).not.toContain(ALWAYS_OFF[0])
-    })
-
-    it('hide skips alwaysOff entries even when they match the condition', () => {
-        const heuteLayer = new StaticLayer('heute', 'Heute', 0, 24,
-            (id) => !id.startsWith('kataster-') && !id.startsWith('wms-'))
-        const mockStyleLayers: Record<string, any> = {
-            'roads': {},
-            [ALWAYS_OFF[0]]: {},
-        }
-        const map = makeMockMap([], mockStyleLayers)
-        heuteLayer.hide(map)
-        const calls: string[] = map.setLayoutProperty.mock.calls.map((c: any[]) => c[0])
-        expect(calls).toContain('roads')
-        expect(calls).not.toContain(ALWAYS_OFF[0])
     })
 })
 

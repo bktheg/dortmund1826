@@ -8,7 +8,8 @@ import { getDo1610LayerDefinitions, getDo1610HatchImages } from '@/stores/do1610
 import { buildGebaeudefHighlightFilter } from '@/utils/hoverUtils'
 import { addrPropertyToParam, encodeAddressParam } from '@/utils/buildingAddresses'
 
-type SortableStaticLayer = StaticLayer & { getCeilingAnchor(map: any): string | undefined }
+// Live in production; data-preview (VITE_SERVER_URL set) uses the genmap preview server instead.
+export const URKATASTER_TILEJSON_PATH = '/tilesets/kataster1826/tilejson.json'
 
 function buildUrkatasterHoverDescriptor(source: string): HoverDescriptor {
     return {
@@ -44,9 +45,7 @@ export const useMapLayerStore = defineStore('mapLayer', {
         layers: [] as Layer[],
     }),
     actions: {
-        // urkatasterVector (data-preview): the 1826 map is the vector layer `vector-urkataster` served
-        // by the local server instead of the static layers of the Mapbox style.
-        initLayers(serverUrl: string, osmBase: boolean = false, urkatasterVector: boolean = false): void {
+        initLayers(serverUrl: string): void {
             const result: Layer[] = []
 
             // Listed first so the layer list reads chronologically (oldest on top).
@@ -61,7 +60,7 @@ export const useMapLayerStore = defineStore('mapLayer', {
                 getDo1610HatchImages(),
             ))
 
-            result.push(...(urkatasterVector ? this._createUrkatasterLayers(serverUrl) : this._createStaticUrkatasterLayers()))
+            result.push(...this._createUrkatasterLayers(serverUrl))
 
             result.push(new WmsLayer(
                 'uraufnahme',
@@ -140,54 +139,27 @@ export const useMapLayerStore = defineStore('mapLayer', {
             }]
             result.push(do1914)
 
-            // Preview / data-preview: "Heute" is a separate OSM vector layer like do1610/do1914.
-            result.push(osmBase ? createOsmLayer() : new StaticLayer(
-                'heute',
-                'Heute',
-                0, 24,
-                (id) => !id.startsWith('kataster-') && !id.startsWith('wms-') && !id.startsWith('vector-'),
-            ))
+            // Checked from the start like 1826; added to the map by showVisibleLayers once it is loaded
+            const heute = createOsmLayer()
+            heute.visible = true
+            result.push(heute)
 
             this.layers = result
         },
 
-        // 1826 as part of the Mapbox style (normal and ?preview=1 mode)
-        _createStaticUrkatasterLayers(): Layer[] {
-            const layer1826 = new StaticLayer(
-                '1826',
-                '1826',
-                0, 24,
-                (id) => id.startsWith('kataster-') && !id.startsWith('kataster-areas-'),
-                undefined,
-                true,
-            )
-            layer1826.hoverDescriptor = buildUrkatasterHoverDescriptor('composite')
-            return [
-                layer1826,
-                new StaticLayer(
-                    '1826-grenzen',
-                    'Grenzen',
-                    0, 24,
-                    (id) => id.startsWith('kataster-gemeindegrenzen')
-                        || id.startsWith('kataster-buergermeistereien')
-                        || id.startsWith('kataster-kreise'),
-                    '1826',
-                ),
-            ]
-        },
-
-        // 1826 as separate vector layer (data-preview). "Grenzen" only toggles the visibility of
-        // the border style layers, so it follows its parent when that is reordered.
+        // "Grenzen" only toggles the visibility of the border style layers, so it follows its
+        // parent when that is reordered.
         _createUrkatasterLayers(serverUrl: string): Layer[] {
             const layer = new VectorLayer(
                 URKATASTER_LAYER_ID,
                 '1826',
-                serverUrl + '/tilejson.json',
+                serverUrl ? serverUrl + '/tilejson.json' : URKATASTER_TILEJSON_PATH,
                 0, 24,
                 '',
                 getUrkatasterLayerDefinitions(),
             )
             layer.tileJsonDefinesSource = true
+            layer.visible = true
             layer.hoverDescriptor = buildUrkatasterHoverDescriptor(URKATASTER_LAYER_ID)
             const prefix = URKATASTER_LAYER_ID + '-kataster-'
             return [
@@ -217,7 +189,7 @@ export const useMapLayerStore = defineStore('mapLayer', {
         _reapplyChildren(parentId: string, map: any): void {
             this.layers.forEach((child, index) => {
                 if (child.parentId !== parentId) return
-                if (child.visible) child.show(map, this._computeBelowLayerId(index, map))
+                if (child.visible) child.show(map, this._computeBelowLayerId(index))
                 else child.hide(map)
             })
         },
@@ -228,16 +200,27 @@ export const useMapLayerStore = defineStore('mapLayer', {
             }
         },
 
+        // Initial display once the map is loaded, including what was (un)checked before. Top-down,
+        // so the layer a new one is stacked below is already on the map.
+        showVisibleLayers(map: any): void {
+            this.layers.forEach((layer, index) => {
+                if (layer.parentId) return
+                if (layer.visible) layer.show(map, this._computeBelowLayerId(index))
+                this._reapplyChildren(layer.id, map)
+            })
+            this._applyEmphasis(map)
+        },
+
         toggleLayer(id: string, map: any): void {
             const index = this.layers.findIndex(l => l.id === id)
             if (index === -1) return
             const layer = this.layers[index]
             if (layer.visible) {
-                layer.show(map, this._computeBelowLayerId(index, map))
+                layer.show(map, this._computeBelowLayerId(index))
             } else {
                 layer.hide(map)
             }
-            // Children that only toggle style layers (e.g. 1826-grenzen) must re-apply their state
+            // Children that only toggle style layers (e.g. Grenzen) must re-apply their state
             this._reapplyChildren(id, map)
             this._applyEmphasis(map)
         },
@@ -250,7 +233,7 @@ export const useMapLayerStore = defineStore('mapLayer', {
             const layer = this.layers[index]
             if (layer.visible) return
             layer.visible = true
-            layer.show(map, this._computeBelowLayerId(index, map))
+            layer.show(map, this._computeBelowLayerId(index))
             this._reapplyChildren(id, map)
             this._applyEmphasis(map)
         },
@@ -306,26 +289,17 @@ export const useMapLayerStore = defineStore('mapLayer', {
             }
         },
 
-        // undefined = top of the stack (nothing of the Mapbox style left to stay below)
-        _findCeiling(map: any): string | undefined {
-            const sl = this.layers.find(l => l instanceof StaticLayer && l.sortable) as SortableStaticLayer | undefined
-            const fallback = this.layers.some(l => l.id === URKATASTER_LAYER_ID) ? undefined : 'Kataster-Kulturarten'
-            return sl?.getCeilingAnchor(map) ?? fallback
-        },
-
-        _computeBelowLayerId(layerIndex: number, map: any): string | undefined {
-            const ceiling = this._findCeiling(map)
+        // Anchor of the nearest visible layer above; undefined = top of the stack.
+        _computeBelowLayerId(layerIndex: number): string | undefined {
             for (let j = layerIndex - 1; j >= 0; j--) {
                 const above = this.layers[j]
-                if (!above.visible || !above.sortable) continue
-                const anchor = above.getAnchorId() ?? above.getFloorAnchor(map)
-                return anchor ?? ceiling
+                if (above.visible && above.sortable) return above.getAnchorId()
             }
-            return ceiling
+            return undefined
         },
 
         _repositionVisibleLayers(map: any): void {
-            let anchor: string | undefined = this._findCeiling(map)
+            let anchor: string | undefined = undefined
             for (const layer of this.layers) {
                 if (layer.parentId) continue
                 if (!layer.visible || !layer.sortable) continue

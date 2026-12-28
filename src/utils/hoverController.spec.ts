@@ -6,7 +6,7 @@ function fsDescriptor(): HoverDescriptor {
     return {
         hitLayerId: 'a-hit',
         highlightLayerId: 'a-hl',
-        source: 'composite',
+        source: 'vector-urkataster',
         sourceLayer: 'src-a',
         highlight: { mechanism: 'feature-state', layerType: 'line', paint: {} },
         selectFeature: (features) => features.find((f: any) => f.properties?.typ === 0) || features[0],
@@ -35,7 +35,7 @@ function makeLayer(id: string, descriptor?: HoverDescriptor, visible = true): La
         id, type: 'X', visible, disabled: false, canZoomToExtent: false, sortable: true, minZoom: 0, maxZoom: 24, name: id,
         hoverDescriptor: descriptor,
         addToMap() {}, show() {}, hide() {},
-        getAnchorId() { return undefined }, getFloorAnchor() { return undefined }, reposition() {},
+        getAnchorId() { return undefined }, reposition() {},
         setEmphasis() {}, isOutOfBounds() { return false }, getExtentCamera() { return null },
     }
 }
@@ -100,7 +100,7 @@ describe('HoverController', () => {
         const c = build(map); c.setup()
         map.handlers['mousemove']({ point: [0, 0] })
         expect(map.setFeatureState).toHaveBeenCalledWith(
-            { source: 'composite', sourceLayer: 'src-a', id: 7 }, { hover: true })
+            { source: 'vector-urkataster', sourceLayer: 'src-a', id: 7 }, { hover: true })
     })
 
     it('applies filter highlight when the cursor is over a filter layer', () => {
@@ -119,7 +119,7 @@ describe('HoverController', () => {
         const c = build(map); c.setup()
         map.handlers['mousemove']({ point: [0, 0] })
         expect(map.setFeatureState).toHaveBeenCalledWith(
-            { source: 'composite', sourceLayer: 'src-a', id: 7 }, { hover: true })
+            { source: 'vector-urkataster', sourceLayer: 'src-a', id: 7 }, { hover: true })
         // do1914 (loser) had no active feature yet, so no setFilter highlight applied
         expect(map.setFilter).not.toHaveBeenCalledWith('b-hl', expect.anything())
     })

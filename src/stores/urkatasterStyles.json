@@ -9,7 +9,6 @@
       "ios": "latest",
       "js": "2.0.0"
     },
-    "mapbox:autocomposite": true,
     "mapbox:groups": {
       "Transit, transit-labels": {
         "name": "Transit, transit-labels",
@@ -127,7 +126,6 @@
         0
       ],
       "type": "fill",
-      "source": "composite",
       "id": "Kataster-Kulturarten",
       "paint": {
         "fill-color": [
@@ -210,7 +208,6 @@
         false
       ],
       "type": "fill",
-      "source": "composite",
       "id": "Kataster-Kulturarten-Pattern",
       "paint": {
         "fill-color": [
@@ -265,7 +262,6 @@
         0
       ],
       "type": "fill",
-      "source": "composite",
       "id": "Kataster-Kulturarten-Merged",
       "paint": {
         "fill-color": [
@@ -334,7 +330,6 @@
         "mapbox:group": "2e1de47853d0235305227a79450dfe8b"
       },
       "type": "fill",
-      "source": "composite",
       "id": "Kataster-Gebaeude",
       "paint": {
         "fill-color": [
@@ -359,7 +354,6 @@
         "mapbox:group": "2e1de47853d0235305227a79450dfe8b"
       },
       "type": "line",
-      "source": "composite",
       "id": "Kataster-Gebaeude-Boundary",
       "paint": {
         "line-color": "hsl(0, 0%, 32%)",
@@ -398,7 +392,6 @@
         false
       ],
       "type": "line",
-      "source": "composite",
       "id": "Kataster-Gemeindegrenzen",
       "paint": {
         "line-color": "hsla(260, 100%, 50%, 0.6)",
@@ -461,7 +454,6 @@
         false
       ],
       "type": "line",
-      "source": "composite",
       "id": "Kataster-Buergermeistereien",
       "paint": {
         "line-color": "hsla(230, 100%, 20%, 0.6)",
@@ -523,7 +515,6 @@
         false
       ],
       "type": "line",
-      "source": "composite",
       "id": "Kataster-Kreise",
       "paint": {
         "line-color": "hsla(198, 100%, 10%, 0.6)",
@@ -568,7 +559,6 @@
         "mapbox:group": "cf5d3d243714d1a110997324f31e9e0b"
       },
       "type": "line",
-      "source": "composite",
       "id": "Kataster-Flaechen-Boundary",
       "paint": {
         "line-color": "hsl(0, 0%, 32%)",
@@ -635,7 +625,6 @@
         "none"
       ],
       "type": "symbol",
-      "source": "composite",
       "id": "Kataster-Flaechen-Nummern",
       "paint": {
         "text-color": "#1f1858",
@@ -673,7 +662,6 @@
         "mapbox:group": "cf5d3d243714d1a110997324f31e9e0b"
       },
       "type": "symbol",
-      "source": "composite",
       "id": "Kataster-Strassen",
       "paint": {
         "text-halo-width": 1,
@@ -713,7 +701,6 @@
         "mapbox:group": "cf5d3d243714d1a110997324f31e9e0b"
       },
       "type": "symbol",
-      "source": "composite",
       "id": "Kataster-Gebaeude-Namen",
       "paint": {
         "text-halo-color": "hsl(0, 0%, 100%)",
@@ -762,7 +749,6 @@
         ""
       ],
       "type": "symbol",
-      "source": "composite",
       "id": "Kataster-Gebaeude-Hnr",
       "paint": {
         "text-halo-color": "hsl(246, 100%, 49%)",
@@ -836,7 +822,6 @@
         true
       ],
       "type": "symbol",
-      "source": "composite",
       "id": "Kataster-Flaechen-Info",
       "paint": {
         "text-color": "#1f1858",
@@ -870,7 +855,6 @@
         "mapbox:group": "cf5d3d243714d1a110997324f31e9e0b"
       },
       "type": "symbol",
-      "source": "composite",
       "id": "Kataster-Bezeichnungen",
       "paint": {
         "text-halo-color": "hsl(0, 0%, 100%)",
@@ -923,7 +907,6 @@
         false
       ],
       "type": "symbol",
-      "source": "composite",
       "id": "Kataster-Gemeindegrenzen-Label",
       "paint": {
         "text-color": "#0000b7",
@@ -1012,7 +995,6 @@
         false
       ],
       "type": "symbol",
-      "source": "composite",
       "id": "Kataster-Gemeindegrenzen-Label-Line",
       "paint": {
         "text-color": "#0000b7",
@@ -1056,7 +1038,6 @@
         false
       ],
       "type": "symbol",
-      "source": "composite",
       "id": "Kataster-Buergermeistereien-Label ",
       "paint": {
         "text-color": "hsl(230, 100%, 20%)",
@@ -1116,7 +1097,6 @@
         false
       ],
       "type": "symbol",
-      "source": "composite",
       "id": "Kataster-Kreise-Label ",
       "paint": {
         "text-color": "hsl(198, 100%, 10%)",
@@ -1169,7 +1149,6 @@
       },
       "maxzoom": 16,
       "type": "symbol",
-      "source": "composite",
       "id": "Kataster-Orte",
       "paint": {
         "text-halo-color": "hsl(0, 0%, 100%)",

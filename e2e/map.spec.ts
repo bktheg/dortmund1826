@@ -19,9 +19,9 @@ test('map container and layer nav are present', async ({ page }) => {
 
 test('layer checkboxes are checked by default', async ({ page }) => {
     await page.goto('/')
-    await expect(page.locator('#layer1826')).toBeChecked()
-    await expect(page.locator('#layer1826grenzen')).toBeChecked()
-    await expect(page.locator('#layerHeute')).toBeChecked()
+    await expect(page.locator('#layervectorurkataster')).toBeChecked()
+    await expect(page.locator('#layervectorurkatastergrenzen')).toBeChecked()
+    await expect(page.locator('#layervectorosm')).toBeChecked()
 })
 
 test('dynamic layer names are rendered in layer nav', async ({ page }) => {
@@ -35,7 +35,7 @@ test('dynamic layer names are rendered in layer nav', async ({ page }) => {
 
 test('clicking the 1826 checkbox toggles it off', async ({ page }) => {
     await page.goto('/')
-    const checkbox = page.locator('#layer1826')
+    const checkbox = page.locator('#layervectorurkataster')
     await expect(checkbox).toBeChecked()
     await checkbox.click()
     await expect(checkbox).not.toBeChecked()
@@ -43,10 +43,27 @@ test('clicking the 1826 checkbox toggles it off', async ({ page }) => {
 
 test('clicking the Heute checkbox toggles it off', async ({ page }) => {
     await page.goto('/')
-    const checkbox = page.locator('#layerHeute')
+    const checkbox = page.locator('#layervectorosm')
     await expect(checkbox).toBeChecked()
     await checkbox.click()
     await expect(checkbox).not.toBeChecked()
+})
+
+test('loads the map layers without the Mapbox style and the OSM server', async ({ page }) => {
+    const requests: string[] = []
+    page.on('request', request => requests.push(request.url()))
+    const urkataster = page.waitForResponse(r => r.url().endsWith('/tilesets/kataster1826/tilejson.json'))
+
+    await page.goto('/')
+    expect((await urkataster).ok()).toBe(true)
+    await expect(page.locator('#layervectorurkataster')).toBeChecked()
+    await expect(page.locator('#layervectorosm')).toBeChecked()
+
+    await page.waitForLoadState('networkidle')
+
+    // The sprite of the area patterns is still hosted by Mapbox under the id of the former style
+    const forbidden = /\/styles\/v1\/(?![^?]*\/sprite)|mapbox\.mapbox-streets|vector\.openstreetmap\.org|dortmund1826\.de/
+    expect(requests.filter(url => forbidden.test(url))).toEqual([])
 })
 
 test('nav shows Schließen link on non-home routes', async ({ page }) => {

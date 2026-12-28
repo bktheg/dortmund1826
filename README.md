@@ -35,7 +35,9 @@ npm install
 npm run dev
 ```
 
-No local data is needed: the dev server (and `npm run preview`) forwards all data and tile requests to https://dortmund1826.de, so both need a network connection. To use another data server, set `VITE_SERVER_URL` in `.env`.
+No local data is needed: the dev server (and `npm run preview`) forwards all data and tile requests to https://dortmund1826.de, so both need a network connection. `VITE_SERVER_URL` is only meant for a genmap preview server (see data preview mode below).
+
+The 1826 map comes from the tileset under `/tilesets/kataster1826/`, today's map from the OSMF vector tiles (override with `VITE_OSM_VECTOR_TILEJSON_URL`).
 
 ### Tests
 

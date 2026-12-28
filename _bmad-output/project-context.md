@@ -80,7 +80,7 @@ _This file contains critical rules and patterns that AI agents must follow when 
   - Mock `axios` via factory: `vi.mock('axios', () => ({ default: { get: vi.fn() } }))` — use a real Pinia instance via `createPinia()` + `setActivePinia()` in `beforeEach`
   - Metadata test data is a frozen, trimmed subset of real data in `tests/fixtures/metadata-v2/`; unit tests must not depend on anything under `public/`
   - Highest value targets already covered: `infoService`, `quellenService`, `searchService` (SearchResult), `parzelleStore`
-- **E2E tests**: Playwright ^1.44 in `e2e/` — Playwright starts its own server (`--mode e2e`, port 5174) which serves the data paths from the committed fixtures in `tests/fixtures/e2e/` (mirrors the server paths, trimmed real data, missing file = 404). Extend these fixtures when a test needs more data; never rely on `public/` or production. Mapbox tiles require an API key but DOM content is testable without tile rendering
+- **E2E tests**: Playwright ^1.44 in `e2e/` — Playwright starts its own server (`--mode e2e`, port 5174) which serves the data paths from the committed fixtures in `tests/fixtures/e2e/` (mirrors the server paths, trimmed real data, missing file = 404). Extend these fixtures when a test needs more data; never rely on `public/` or production. Mapbox GL still loads sprite and glyphs from Mapbox (access token in `Map.vue`); `.env.e2e` points the OSM tiles at a fixture
 - Type checking is a separate gate covering three projects: `npm run type-check` runs `vue-tsc --noEmit` for `src` (root tsconfig) plus `-p tsconfig.config.json` (Vite/Vitest config) and `-p e2e/tsconfig.json` (Playwright tests); all three enable `strict` + `verbatimModuleSyntax`
 
 ### Code Quality & Style Rules
@@ -110,7 +110,9 @@ _This file contains critical rules and patterns that AI agents must follow when 
 - **Never use Options API for new components** — the project standard is `<script setup lang="ts">` exclusively
 - **Do not mutate nested `Map`/`Set` state in Pinia directly** — use `this.$patch(state => { ... })` to ensure reactivity
 - **`__APP_VERSION__` is not typed** — declare it in `src/env.d.ts` if TypeScript complains: `declare const __APP_VERSION__: string`
-- **Mapbox layer IDs follow the pattern `wms-{id}-layer` / `wms-{id}-source`** — check for existing layer/source before adding (see `getLayer()`/`getSource()` guards in Map.vue)
+- **Map style and layers** — the map starts with an empty inline style (`getEmptyMapStyle()`); every layer is added by `mapLayerStore`. Vector layers (1610, 1826 `vector-urkataster`, 1914, "Heute" `vector-osm`) use `{layerId}` as source and `{layerId}-…` as style layer ids; WMS layers use `wms-{id}-layer` / `wms-{id}-source`
+- **Do not delete the old Mapbox style `ckgxnl0qt2jmb19pgsoo0xqdp` in Mapbox Studio** — the sprite with the area patterns is still loaded from it
+- **Preview switch stays** — `?preview=1` / `?preview=0` (`previewStore`, initialised in `Map.vue`) is the permanent feature switch for testing new features. Keep it, also while no feature depends on it: it is not dead code
 - **All user-visible text must be in German** — do not introduce English strings in templates or computed labels
 
 ---

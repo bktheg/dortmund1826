@@ -1,15 +1,5 @@
 import { describe, it, expect, afterEach, vi } from 'vitest'
-import { removeNonKatasterLayers, createOsmLayer, OSM_LAYER_ID, DEFAULT_OSM_TILEJSON_URL } from './osmBaseMap'
-
-describe('removeNonKatasterLayers', () => {
-    it('removes non-kataster layers, keeps kataster ones (case-insensitive)', () => {
-        const layers: Record<string, any> = {}
-        for (const id of ['road', 'water', 'kataster-a', 'Kataster-b', 'label']) layers[id] = { id }
-        const map = { style: { _layers: layers }, removeLayer: (id: string) => { delete layers[id] } }
-        removeNonKatasterLayers(map)
-        expect(Object.keys(layers).sort()).toEqual(['Kataster-b', 'kataster-a'])
-    })
-})
+import { createOsmLayer, OSM_LAYER_ID, DEFAULT_OSM_TILEJSON_URL } from './osmBaseMap'
 
 describe('createOsmLayer', () => {
     afterEach(() => vi.unstubAllEnvs())

@@ -1,9 +1,12 @@
 import { describe, it, expect, beforeEach, vi } from 'vitest'
 import { createPinia, setActivePinia } from 'pinia'
-import { useMapLayerStore } from './mapLayerStore'
+import { useMapLayerStore, URKATASTER_TILEJSON_PATH } from './mapLayerStore'
 import { WmsLayer, VectorLayer, StaticLayer } from '@/models/mapLayer'
 import { decodeAddressParam } from '@/utils/buildingAddresses'
 import { URKATASTER_LAYER_ID } from '@/stores/urkatasterLayerStyles'
+
+const GRENZEN = URKATASTER_LAYER_ID + '-grenzen'
+const EIGENTUEMER = URKATASTER_LAYER_ID + '-eigentuemer'
 
 function makeMockMap() {
     return {
@@ -28,7 +31,7 @@ describe('mapLayerStore', () => {
             const store = useMapLayerStore()
             store.initLayers('')
             const ids = store.layers.map(l => l.id)
-            expect(ids).toEqual(['vector-do1610', '1826', '1826-grenzen', 'uraufnahme', 'neuaufnahme', 'vector-do1914', 'heute'])
+            expect(ids).toEqual(['vector-do1610', URKATASTER_LAYER_ID, GRENZEN, EIGENTUEMER, 'uraufnahme', 'neuaufnahme', 'vector-do1914', 'vector-osm'])
         })
 
         it('includes a non-interactive vector-do1610 layer', () => {
@@ -44,7 +47,7 @@ describe('mapLayerStore', () => {
             store.initLayers('http://localhost:8080')
             const ids = store.layers.map(l => l.id)
             expect(ids).toContain('vector-do1914')
-            expect(ids.indexOf('vector-do1914')).toBeLessThan(ids.indexOf('heute'))
+            expect(ids.indexOf('vector-do1914')).toBeLessThan(ids.indexOf('vector-osm'))
         })
 
         it('serves vector-do1610 labels from the dedicated do1610_labels point layer', () => {
@@ -70,12 +73,6 @@ describe('mapLayerStore', () => {
             expect(store.layers.map(l => l.id)).toContain('vector-do1914')
         })
 
-        it('1826 is a StaticLayer', () => {
-            const store = useMapLayerStore()
-            store.initLayers('')
-            expect(store.layers.find(l => l.id === '1826')).toBeInstanceOf(StaticLayer)
-        })
-
         it('uraufnahme is a WmsLayer', () => {
             const store = useMapLayerStore()
             store.initLayers('')
@@ -88,19 +85,6 @@ describe('mapLayerStore', () => {
             expect(store.layers.find(l => l.id === 'vector-do1914')).toBeInstanceOf(VectorLayer)
         })
 
-        it('1826-grenzen has parentId of 1826', () => {
-            const store = useMapLayerStore()
-            store.initLayers('')
-            expect(store.layers.find(l => l.id === '1826-grenzen')?.parentId).toBe('1826')
-        })
-
-        it('static layers start with visible=true', () => {
-            const store = useMapLayerStore()
-            store.initLayers('')
-            expect(store.layers.find(l => l.id === '1826')?.visible).toBe(true)
-            expect(store.layers.find(l => l.id === 'heute')?.visible).toBe(true)
-        })
-
         it('WMS layers start with visible=false', () => {
             const store = useMapLayerStore()
             store.initLayers('')
@@ -108,26 +92,29 @@ describe('mapLayerStore', () => {
         })
     })
 
-    describe('vector-urkataster (data-preview)', () => {
+    describe('vector-urkataster', () => {
         function init() {
             const store = useMapLayerStore()
-            store.initLayers('http://localhost:9000', true, true)
+            store.initLayers('http://localhost:9000')
             return store
         }
 
-        it('replaces 1826 and 1826-grenzen by the vector layer and its child', () => {
-            const ids = init().layers.map(l => l.id)
-            expect(ids).toEqual(['vector-do1610', URKATASTER_LAYER_ID, URKATASTER_LAYER_ID + '-grenzen', URKATASTER_LAYER_ID + '-eigentuemer', 'uraufnahme', 'neuaufnahme', 'vector-do1914', 'vector-osm'])
-        })
-
-        it('is a sortable VectorLayer on the local tilejson, off until enabled', () => {
+        it('is a sortable VectorLayer on the data-preview tilejson, on by default', () => {
             const layer = init().layers.find(l => l.id === URKATASTER_LAYER_ID) as VectorLayer
             expect(layer).toBeInstanceOf(VectorLayer)
             expect(layer.name).toBe('1826')
             expect(layer.sortable).toBe(true)
-            expect(layer.visible).toBe(false)
+            expect(layer.visible).toBe(true)
             expect(layer.url).toBe('http://localhost:9000/tilejson.json')
             expect(layer.tileJsonDefinesSource).toBe(true)
+        })
+
+        it('uses the deployed tileset without a server url', () => {
+            const store = useMapLayerStore()
+            store.initLayers('')
+            const layer = store.layers.find(l => l.id === URKATASTER_LAYER_ID) as VectorLayer
+            expect(layer.url).toBe(URKATASTER_TILEJSON_PATH)
+            expect(URKATASTER_TILEJSON_PATH).toBe('/tilesets/kataster1826/tilejson.json')
         })
 
         it('hover targets its own source', () => {
@@ -139,7 +126,7 @@ describe('mapLayerStore', () => {
         })
 
         it('grenzen matches only the border style layers of the vector layer', () => {
-            const grenzen = init().layers.find(l => l.id === URKATASTER_LAYER_ID + '-grenzen') as StaticLayer
+            const grenzen = init().layers.find(l => l.id === GRENZEN) as StaticLayer
             expect(grenzen.parentId).toBe(URKATASTER_LAYER_ID)
             const p = URKATASTER_LAYER_ID + '-kataster-'
             expect(grenzen.condition(p + 'gemeindegrenzen-5')).toBe(true)
@@ -148,10 +135,36 @@ describe('mapLayerStore', () => {
             expect(grenzen.condition(p + 'gebaeude-3')).toBe(false)
         })
 
+        it('showVisibleLayers adds 1826 and Heute top-down and applies the child checkboxes', () => {
+            const store = init()
+            const grenzen = store.layers.find(l => l.id === GRENZEN)!
+            grenzen.visible = false
+            const hideSpy = vi.spyOn(grenzen, 'hide')
+            const layer = store.layers.find(l => l.id === URKATASTER_LAYER_ID)!
+            const heute = store.layers.find(l => l.id === 'vector-osm')!
+            const show1826 = vi.spyOn(layer, 'show')
+            const showHeute = vi.spyOn(heute, 'show')
+            const map = makeMockMap()
+            store.showVisibleLayers(map)
+            expect(show1826).toHaveBeenCalledWith(map, undefined)
+            expect(showHeute).toHaveBeenCalledWith(map, layer.getAnchorId())
+            expect(hideSpy).toHaveBeenCalledOnce()
+        })
+
+        it('showVisibleLayers leaves out a layer unchecked before the map was loaded', () => {
+            const store = init()
+            const layer = store.layers.find(l => l.id === URKATASTER_LAYER_ID)!
+            layer.visible = false
+            const show = vi.spyOn(layer, 'show')
+            store.showVisibleLayers(makeMockMap())
+            expect(show).not.toHaveBeenCalled()
+        })
+
         it('enabling the layer re-applies the grenzen state', () => {
             const store = init()
-            const grenzen = store.layers.find(l => l.id === URKATASTER_LAYER_ID + '-grenzen')!
+            const grenzen = store.layers.find(l => l.id === GRENZEN)!
             grenzen.visible = false
+            store.layers.find(l => l.id === URKATASTER_LAYER_ID)!.visible = false
             const hideSpy = vi.spyOn(grenzen, 'hide')
             store.enableLayer(URKATASTER_LAYER_ID, makeMockMap())
             expect(hideSpy).toHaveBeenCalledOnce()
@@ -160,7 +173,7 @@ describe('mapLayerStore', () => {
         it('eigentuemer is off by default, disabled below zoom 15 and swaps the area fill to ownerColor', () => {
             const store = init()
             const vec = store.layers.find(l => l.id === URKATASTER_LAYER_ID) as VectorLayer
-            const owner = store.layers.find(l => l.id === URKATASTER_LAYER_ID + '-eigentuemer')!
+            const owner = store.layers.find(l => l.id === EIGENTUEMER)!
             expect(owner.parentId).toBe(URKATASTER_LAYER_ID)
             expect(owner.visible).toBe(false)
             expect(owner.minZoom).toBe(15)
@@ -178,13 +191,13 @@ describe('mapLayerStore', () => {
             expect(JSON.stringify(pattern.filter)).not.toContain('ownerColor')
         })
 
-        it('has no Kataster-Kulturarten ceiling: layers are shown at the top of the stack', () => {
+        it('layers are shown below the visible 1826 layer', () => {
             const store = init()
             const layer = store.layers.find(l => l.id === 'uraufnahme')!
             layer.visible = true
             const showSpy = vi.spyOn(layer, 'show')
             store.toggleLayer('uraufnahme', makeMockMap())
-            expect(showSpy).toHaveBeenCalledWith(expect.anything(), undefined)
+            expect(showSpy).toHaveBeenCalledWith(expect.anything(), store.layers.find(l => l.id === URKATASTER_LAYER_ID)!.getAnchorId())
         })
     })
 
@@ -256,7 +269,7 @@ describe('mapLayerStore', () => {
             const map = { ...makeMockMap(), hasImage: vi.fn(() => true), addImage: vi.fn() }
             store.addAllToMap(map)
             // StaticLayer.addToMap is a no-op; WMS and vector layers call addSource
-            expect(map.addSource).toHaveBeenCalledTimes(4) // do1610 + uraufnahme + neuaufnahme + do1914
+            expect(map.addSource).toHaveBeenCalledTimes(6) // do1610 + urkataster + uraufnahme + neuaufnahme + do1914 + osm
         })
     })
 
@@ -283,16 +296,16 @@ describe('mapLayerStore', () => {
             expect(hideSpy).toHaveBeenCalledOnce()
         })
 
-        it('toggling 1826 off also re-applies the 1826-grenzen state', () => {
+        it('toggling 1826 off also re-applies the grenzen state', () => {
             const store = useMapLayerStore()
             store.initLayers('')
             const map = makeMockMap()
-            const grenzen = store.layers.find(l => l.id === '1826-grenzen')!
+            const grenzen = store.layers.find(l => l.id === GRENZEN)!
             grenzen.visible = true
             const grenzenShowSpy = vi.spyOn(grenzen, 'show')
-            const layer1826 = store.layers.find(l => l.id === '1826')!
+            const layer1826 = store.layers.find(l => l.id === URKATASTER_LAYER_ID)!
             layer1826.visible = false
-            store.toggleLayer('1826', map)
+            store.toggleLayer(URKATASTER_LAYER_ID, map)
             // grenzen.visible=true → grenzen.show() must be called
             expect(grenzenShowSpy).toHaveBeenCalledOnce()
         })
@@ -301,12 +314,12 @@ describe('mapLayerStore', () => {
             const store = useMapLayerStore()
             store.initLayers('')
             const map = makeMockMap()
-            const grenzen = store.layers.find(l => l.id === '1826-grenzen')!
+            const grenzen = store.layers.find(l => l.id === GRENZEN)!
             grenzen.visible = false
             const grenzenHideSpy = vi.spyOn(grenzen, 'hide')
-            const layer1826 = store.layers.find(l => l.id === '1826')!
+            const layer1826 = store.layers.find(l => l.id === URKATASTER_LAYER_ID)!
             layer1826.visible = true
-            store.toggleLayer('1826', map)
+            store.toggleLayer(URKATASTER_LAYER_ID, map)
             expect(grenzenHideSpy).toHaveBeenCalledOnce()
         })
 
@@ -317,15 +330,16 @@ describe('mapLayerStore', () => {
             expect(() => store.toggleLayer('nonexistent', map)).not.toThrow()
         })
 
-        it('show is called with Kataster-Kulturarten when no visible WmsLayer is above', () => {
+        it('show is called without anchor when no visible layer is above', () => {
             const store = useMapLayerStore()
             store.initLayers('')
             const map = makeMockMap()
             const layer = store.layers.find(l => l.id === 'uraufnahme')!
             layer.visible = true
+            store.layers.find(l => l.id === URKATASTER_LAYER_ID)!.visible = false
             const showSpy = vi.spyOn(layer, 'show')
             store.toggleLayer('uraufnahme', map)
-            expect(showSpy).toHaveBeenCalledWith(map, 'Kataster-Kulturarten')
+            expect(showSpy).toHaveBeenCalledWith(map, undefined)
         })
 
         it('show is called with the anchor of the visible WmsLayer above it', () => {
@@ -381,7 +395,7 @@ describe('mapLayerStore', () => {
             const store = useMapLayerStore()
             store.initLayers('')
             store.reorderLayer('vector-do1610', null, makeMockMap())
-            expect(store.layers.map(l => l.id)).toEqual(['1826', '1826-grenzen', 'uraufnahme', 'neuaufnahme', 'vector-do1914', 'heute', 'vector-do1610'])
+            expect(store.layers.map(l => l.id)).toEqual([URKATASTER_LAYER_ID, GRENZEN, EIGENTUEMER, 'uraufnahme', 'neuaufnahme', 'vector-do1914', 'vector-osm', 'vector-do1610'])
         })
 
         it('moves a WmsLayer before its target', () => {
@@ -389,7 +403,7 @@ describe('mapLayerStore', () => {
             store.initLayers('')
             const map = makeMockMap()
             store.reorderLayer('neuaufnahme', 'uraufnahme', map)
-            expect(store.layers.map(l => l.id)).toEqual(['vector-do1610', '1826', '1826-grenzen', 'neuaufnahme', 'uraufnahme', 'vector-do1914', 'heute'])
+            expect(store.layers.map(l => l.id)).toEqual(['vector-do1610', URKATASTER_LAYER_ID, GRENZEN, EIGENTUEMER, 'neuaufnahme', 'uraufnahme', 'vector-do1914', 'vector-osm'])
         })
 
         it('moves a top-level layer to the front when target is the first entry', () => {
@@ -401,20 +415,20 @@ describe('mapLayerStore', () => {
             expect(ids[0]).toBe('uraufnahme')
         })
 
-        it('moves the 1826+1826-grenzen group atomically', () => {
+        it('moves the 1826 group with its children atomically', () => {
             const store = useMapLayerStore()
             store.initLayers('')
             const map = makeMockMap()
-            store.reorderLayer('1826', 'neuaufnahme', map)
-            expect(store.layers.map(l => l.id)).toEqual(['vector-do1610', 'uraufnahme', '1826', '1826-grenzen', 'neuaufnahme', 'vector-do1914', 'heute'])
+            store.reorderLayer(URKATASTER_LAYER_ID, 'neuaufnahme', map)
+            expect(store.layers.map(l => l.id)).toEqual(['vector-do1610', 'uraufnahme', URKATASTER_LAYER_ID, GRENZEN, EIGENTUEMER, 'neuaufnahme', 'vector-do1914', 'vector-osm'])
         })
 
         it('is a no-op when the target is a child layer', () => {
             const store = useMapLayerStore()
             store.initLayers('')
             const map = makeMockMap()
-            store.reorderLayer('uraufnahme', '1826-grenzen', map)
-            expect(store.layers.map(l => l.id)).toEqual(['vector-do1610', '1826', '1826-grenzen', 'uraufnahme', 'neuaufnahme', 'vector-do1914', 'heute'])
+            store.reorderLayer('uraufnahme', GRENZEN, map)
+            expect(store.layers.map(l => l.id)).toEqual(['vector-do1610', URKATASTER_LAYER_ID, GRENZEN, EIGENTUEMER, 'uraufnahme', 'neuaufnahme', 'vector-do1914', 'vector-osm'])
         })
 
         it('is a no-op when fromId equals targetId', () => {
@@ -436,9 +450,9 @@ describe('mapLayerStore', () => {
             ura.visible = true
             const neuReposition = vi.spyOn(neu, 'reposition')
             const uraReposition = vi.spyOn(ura, 'reposition')
-            // drag neuaufnahme before uraufnahme → new order: [1826,1826-grenzen,neuaufnahme,uraufnahme,heute]
+            // drag neuaufnahme before uraufnahme → neuaufnahme now sits above uraufnahme
             store.reorderLayer('neuaufnahme', 'uraufnahme', map)
-            expect(neuReposition).toHaveBeenCalledWith(map, 'Kataster-Kulturarten')
+            expect(neuReposition).toHaveBeenCalledWith(map, store.layers.find(l => l.id === URKATASTER_LAYER_ID)!.getAnchorId())
             expect(uraReposition).toHaveBeenCalledWith(map, 'wms-neuaufnahme-layer')
         })
     })
@@ -448,7 +462,8 @@ describe('mapLayerStore', () => {
             const store = useMapLayerStore()
             store.initLayers('http://localhost:8080')
             const map = makeMockMap()
-            const top = store.layers.find(l => l.id === '1826')!
+            const top = store.layers.find(l => l.id === URKATASTER_LAYER_ID)!
+            top.visible = true
             const below = store.layers.find(l => l.id === 'vector-do1914')!
             below.visible = true
             const topSpy = vi.spyOn(top, 'setEmphasis')
@@ -463,12 +478,13 @@ describe('mapLayerStore', () => {
             store.initLayers('http://localhost:8080')
             const map = makeMockMap()
             const below = store.layers.find(l => l.id === 'vector-do1914')!
+            store.enableLayer(URKATASTER_LAYER_ID, map)
             below.visible = true
             store.toggleLayer('vector-do1914', map) // below is ghosted under 1826
             const belowSpy = vi.spyOn(below, 'setEmphasis')
-            const layer1826 = store.layers.find(l => l.id === '1826')!
+            const layer1826 = store.layers.find(l => l.id === URKATASTER_LAYER_ID)!
             layer1826.visible = false
-            store.toggleLayer('1826', map) // 1826 hidden → vector-do1914 is now topmost
+            store.toggleLayer(URKATASTER_LAYER_ID, map) // 1826 hidden → vector-do1914 is now topmost
             expect(belowSpy).toHaveBeenLastCalledWith(map, true)
         })
 
@@ -477,10 +493,11 @@ describe('mapLayerStore', () => {
             store.initLayers('http://localhost:8080')
             const map = makeMockMap()
             const vector = store.layers.find(l => l.id === 'vector-do1914')!
+            store.enableLayer(URKATASTER_LAYER_ID, map)
             vector.visible = true
             const vectorSpy = vi.spyOn(vector, 'setEmphasis')
             // Move vector-do1914 above 1826 → it becomes topmost and must be emphasized
-            store.reorderLayer('vector-do1914', '1826', map)
+            store.reorderLayer('vector-do1914', URKATASTER_LAYER_ID, map)
             expect(vectorSpy).toHaveBeenLastCalledWith(map, true)
         })
     })
@@ -524,12 +541,12 @@ describe('mapLayerStore', () => {
             expect(store.layers.find(l => l.id === 'neuaufnahme')?.disabled).toBe(false)
         })
 
-        it('static layers with minZoom=0 are never disabled', () => {
+        it('layers with minZoom=0 are never disabled', () => {
             const store = useMapLayerStore()
             store.initLayers('')
             store.updateDisabledStatus(makeZoomMap(0))
-            expect(store.layers.find(l => l.id === '1826')?.disabled).toBe(false)
-            expect(store.layers.find(l => l.id === 'heute')?.disabled).toBe(false)
+            expect(store.layers.find(l => l.id === URKATASTER_LAYER_ID)?.disabled).toBe(false)
+            expect(store.layers.find(l => l.id === GRENZEN)?.disabled).toBe(false)
         })
 
         it('keeps a vector layer enabled while the viewport intersects its bbox', () => {

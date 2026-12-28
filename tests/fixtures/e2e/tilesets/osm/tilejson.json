@@ -1,0 +1,8 @@
+{
+    "tilejson": "3.0.0",
+    "name": "osm",
+    "tiles": ["http://localhost:5174/tilesets/osm/{z}/{x}/{y}.pbf"],
+    "bounds": [7.235488, 51.388476, 7.636694, 51.629849],
+    "minzoom": 0,
+    "maxzoom": 16
+}

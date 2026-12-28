@@ -5,7 +5,6 @@ import type mapboxgl from 'mapbox-gl'
 import { usePreviewStore } from '@/stores/previewStore'
 import { useMapLayerStore } from '@/stores/mapLayerStore'
 import { hasLayerInfo } from '@/services/layerInfoService'
-import { removeNonKatasterLayers, OSM_LAYER_ID } from '@/utils/osmBaseMap'
 import { URKATASTER_LAYER_ID, getEmptyMapStyle, getUrkatasterDefId } from '@/stores/urkatasterLayerStyles'
 import type { VectorLayer } from '@/models/mapLayer'
 import { HoverController } from '@/utils/hoverController'
@@ -60,25 +59,24 @@ export default {
             map: null as any | null,
             marker: null as any as mapboxgl.Marker,
             clickEnabled: false,
+            mapReady: false,
             hoverLayer: 'kataster_areas_1826v2',
             dynamicLayerPrefix: 'kataster-areas-',
-            localDevMode: false,
             hoverController: null as HoverController | null,
             durchfahrtCrossController: null as DurchfahrtCrossController | null,
             gewerbeHighlightController: null as GewerbeHighlightController | null,
         }
     },
     mounted() {
-        this.localDevMode = import.meta.env.VITE_SERVER_URL != null && import.meta.env.VITE_SERVER_URL != ''
-        const previewStore = usePreviewStore()
-        previewStore.init()
-        this.layerStore.initLayers(import.meta.env.VITE_SERVER_URL ?? '', this.localDevMode || previewStore.preview, this.localDevMode)
+        // Keep even while no feature reads the flag, see previewStore
+        usePreviewStore().init()
+        this.layerStore.initLayers(import.meta.env.VITE_SERVER_URL ?? '')
 
         window.mapboxgl.accessToken = 'pk.eyJ1IjoiYmt0aGVnIiwiYSI6ImNrZ3dnZnpkazA5d3AyeXBmNGhwdTZrbzYifQ.brEDeLH2Z1BPGZmQNcqwSQ';
         this.map = new window.mapboxgl.Map({
             container: 'map',
-            // Data-preview: no Mapbox style content at all, every layer (incl. 1826) is a vector layer
-            style: this.localDevMode ? getEmptyMapStyle() : 'mapbox://styles/bktheg/ckgxnl0qt2jmb19pgsoo0xqdp',
+            // No Mapbox style content at all, every layer (incl. 1826 and "Heute") is added by the store
+            style: getEmptyMapStyle(),
             center: [7.464, 51.514],
             zoom: 13.75,
             hash: true,
@@ -92,21 +90,9 @@ export default {
         this.setupGewerbeHighlight();
 
         this.map.on('load', () => {
-            if( previewStore.preview && !this.localDevMode ) {
-                // Preview: the OSM vector layer replaces the Mapbox style's own content as "Heute"
-                removeNonKatasterLayers(this.map)
-            }
-
             this.layerStore.addAllToMap(this.map)
-            if( this.localDevMode || previewStore.preview ) {
-                this.layerStore.enableLayer(OSM_LAYER_ID, this.map)
-            }
-            if( this.localDevMode ) {
-                this.layerStore.enableLayer(URKATASTER_LAYER_ID, this.map)
-            }
-            // Layers may have been enabled before the style was ready; make sure "Heute" is
-            // greyed out if something sits above it.
-            this.layerStore._applyEmphasis(this.map)
+            this.layerStore.showVisibleLayers(this.map)
+            this.mapReady = true
 
             this.layerStore.updateDisabledStatus(this.map)
 
@@ -190,7 +176,10 @@ export default {
         })
 
         this.emitter.on('map-enable-layer', (layerId:string) => {
-            const enable = () => this.layerStore.enableLayer(layerId, this.map);
+            const enable = () => {
+                this.layerStore.enableLayer(layerId, this.map);
+                this.raiseHighlights();
+            };
             if( this.map.loaded() ) {
                 enable();
             }
@@ -263,12 +252,35 @@ export default {
         onDrop(targetId: string): void {
             if (!this.dragFromId || this.dragFromId === targetId) return
             this.layerStore.reorderLayer(this.dragFromId!, targetId === LIST_END ? null : targetId, this.map)
+            this.raiseHighlights()
             this.dragFromId = null
             this.dragOverId = null
         },
 
+        toggleLayer(id: string): void {
+            // Before the map is loaded no layer can be added; showVisibleLayers applies the checkbox then
+            if (!this.mapReady) return
+            this.layerStore.toggleLayer(id, this.map)
+            this.raiseHighlights()
+        },
+
+        // (Re-)added or moved layers would cover the highlights: put the parcel highlight back
+        // below the 1826 buildings and the hover outlines back on top.
+        raiseHighlights(): void {
+            const anchor = this.highlightAnchor()
+            for (const id of [this.dynamicLayerPrefix+'highlight-fill', this.dynamicLayerPrefix+'highlight']) {
+                if (this.map?.getLayer(id) != null) this.moveHighlightLayer(id, anchor)
+            }
+            for (const layer of this.layerStore.layers) {
+                for (const descriptor of [layer.hoverDescriptor, ...(layer.extraHoverDescriptors ?? [])]) {
+                    if (descriptor && this.map?.getLayer(descriptor.highlightLayerId) != null) {
+                        this.map.moveLayer(descriptor.highlightLayerId)
+                    }
+                }
+            }
+        },
+
         layerCheckboxId(id: string): string {
-            if (id === 'heute') return 'layerHeute'
             return 'layer' + id.replace(/-/g, '')
         },
 
@@ -302,14 +314,10 @@ export default {
             this.gewerbeHighlightController.setup();
         },
 
-        // Source and anchor (style layer the highlight sits below) of the 1826 areas: the Mapbox
-        // style in normal mode, the vector-urkataster layer in data-preview.
-        highlightTarget(): { source: string, anchor: string | undefined } {
-            if( !this.localDevMode ) {
-                return { source: 'composite', anchor: 'Kataster-Gebaeude' }
-            }
+        // Style layer the highlight of the 1826 areas sits below
+        highlightAnchor(): string | undefined {
             const layer = this.layerStore.layers.find(l => l.id === URKATASTER_LAYER_ID) as VectorLayer | undefined
-            return { source: URKATASTER_LAYER_ID, anchor: layer ? getUrkatasterDefId(layer, 'Kataster-Gebaeude') : undefined }
+            return layer ? getUrkatasterDefId(layer, 'Kataster-Gebaeude') : undefined
         },
 
         // Keep the highlight below the building fill; without that layer on the map it stays on top.
@@ -321,7 +329,8 @@ export default {
 
         onHighlightAreas(target:HighlightEvent) {
             if( this.map?.getLayer(this.dynamicLayerPrefix+'highlight') == null ) {
-                const { source, anchor } = this.highlightTarget()
+                const source = URKATASTER_LAYER_ID
+                const anchor = this.highlightAnchor()
                 this.map?.addLayer({
                     'id': this.dynamicLayerPrefix+'highlight-fill',
                     'type': 'fill',
@@ -384,13 +393,13 @@ export default {
                  @drop.prevent="onDrop(layer.id)">
                 <span v-if="layer.sortable" class="drag-handle">⠿</span>
                 <label :class="layer.disabled ? 'disabled' : ''">
-                    <input type="checkbox" value="true" :id="layerCheckboxId(layer.id)" v-model="layer.visible" @change="layerStore.toggleLayer(layer.id, map)"/>{{layer.name}}
+                    <input type="checkbox" value="true" :id="layerCheckboxId(layer.id)" v-model="layer.visible" @change="toggleLayer(layer.id)"/>{{layer.name}}
                 </label>
                 <button v-if="layer.canZoomToExtent" type="button" class="layer-info-btn layer-zoom-btn" title="Auf Kartenebene zoomen" aria-label="Auf Kartenebene zoomen" @click="layerStore.zoomToLayer(layer.id, map)"><svg viewBox="0 0 16 16" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M1.5 5.5v-4h4M10.5 1.5h4v4M14.5 10.5v4h-4M5.5 14.5h-4v-4"/></svg></button>
                 <router-link v-if="hasLayerInfo(layer.id)" class="layer-info-btn" :to="{ name: 'layer-info', params: { layername: layer.id } }" title="Informationen zur Kartenebene">i</router-link>
                 <div v-for="child of layerStore.layers.filter(l => l.parentId === layer.id)" :key="child.id">
                     <label :class="child.disabled ? 'disabled' : ''">
-                        <input type="checkbox" value="true" :id="layerCheckboxId(child.id)" v-model="child.visible" @change="layerStore.toggleLayer(child.id, map)"/>{{child.name}}
+                        <input type="checkbox" value="true" :id="layerCheckboxId(child.id)" v-model="child.visible" @change="toggleLayer(child.id)"/>{{child.name}}
                     </label>
                     <button v-if="child.canZoomToExtent" type="button" class="layer-info-btn layer-zoom-btn" title="Auf Kartenebene zoomen" aria-label="Auf Kartenebene zoomen" @click="layerStore.zoomToLayer(child.id, map)"><svg viewBox="0 0 16 16" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M1.5 5.5v-4h4M10.5 1.5h4v4M14.5 10.5v4h-4M5.5 14.5h-4v-4"/></svg></button>
                     <router-link v-if="hasLayerInfo(child.id)" class="layer-info-btn" :to="{ name: 'layer-info', params: { layername: child.id } }" title="Informationen zur Kartenebene">i</router-link>

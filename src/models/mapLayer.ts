@@ -1,19 +1,5 @@
 import type mapboxgl from 'mapbox-gl'
 
-export const ALWAYS_OFF = [
-    'country-label',
-    'state-label',
-    'settlement-major-label',
-    'settlement-minor-label',
-    'settlement-subdivision-label',
-    'poi-label',
-    'admin-0-boundary-disputed',
-    'admin-0-boundary',
-    'admin-1-boundary',
-    'admin-0-boundary-bg',
-    'admin-1-boundary-bg',
-]
-
 export interface ClickRoute {
     name: string
     params: Record<string, any>
@@ -92,7 +78,6 @@ export interface Layer {
     show(map: any | null, belowLayerId?: string): void
     hide(map: any | null): void
     getAnchorId(): string | undefined
-    getFloorAnchor(map: any): string | undefined
     reposition(map: any | null, belowLayerId: string | undefined): void
     /**
      * Render full colour (emphasized=true, the topmost visible historic layer) or a
@@ -165,10 +150,6 @@ export class WmsLayer implements Layer {
 
     getAnchorId(): string {
         return `wms-${this.id}-layer`
-    }
-
-    getFloorAnchor(_map: any): string | undefined {
-        return undefined
     }
 
     reposition(map: any | null, belowLayerId: string | undefined): void {
@@ -266,10 +247,6 @@ export class VectorLayer implements Layer {
 
     getAnchorId(): string | undefined {
         return this.layerDefinitions[this.layerDefinitions.length - 1]?.id
-    }
-
-    getFloorAnchor(_map: any): string | undefined {
-        return undefined
     }
 
     reposition(map: any | null, belowLayerId: string | undefined): void {
@@ -374,16 +351,17 @@ export class VectorLayer implements Layer {
     }
 }
 
+/**
+ * Child switch that shows or hides style layers of its parent (e.g. "Grenzen"). Stacking and
+ * ghosting are done by the parent, which owns those style layers.
+ */
 export class StaticLayer implements Layer {
     public type: string = 'StaticLayer'
     public visible: boolean = true
     public disabled: boolean = false
     public canZoomToExtent: boolean = false
+    public sortable: boolean = false
     public hoverDescriptor?: HoverDescriptor
-    private _anchorId: string | undefined = undefined
-    // Originals captured the first time a base-style layer is ghosted, so restoring
-    // to full colour reproduces whatever the remote Mapbox style declared.
-    private _origPaint = new Map<string, any>()
 
     constructor(
         public id: string,
@@ -392,11 +370,10 @@ export class StaticLayer implements Layer {
         public maxZoom: number,
         public condition: (layerId: string) => boolean,
         public parentId?: string,
-        public sortable: boolean = false,
     ) {}
 
     addToMap(_map: any | null): void {
-        // Static layers already exist in the mapbox style — no registration needed
+        // The style layers are added by the parent
     }
 
     show(map: any | null): void {
@@ -408,58 +385,12 @@ export class StaticLayer implements Layer {
     }
 
     getAnchorId(): string | undefined {
-        return this._anchorId
-    }
-
-    getFloorAnchor(map: any): string | undefined {
-        if (!map?.style?._layers) return undefined
-        const styleKeys = Object.keys(map.style._layers)
-        return styleKeys.find(id => !ALWAYS_OFF.includes(id) && this.condition(id.toLowerCase()))
-    }
-
-    getCeilingAnchor(map: any): string | undefined {
-        if (!map?.style?._layers) return undefined
-        const styleKeys = Object.keys(map.style._layers)
-        let lastMatchIdx = -1
-        for (let i = 0; i < styleKeys.length; i++) {
-            if (!ALWAYS_OFF.includes(styleKeys[i]) && this.condition(styleKeys[i].toLowerCase())) {
-                lastMatchIdx = i
-            }
-        }
-        if (lastMatchIdx === -1) return undefined
-        // Layers added at runtime (vector-*, wms-*) must not serve as ceiling: they move around, so
-        // the ceiling would drift (e.g. in preview mode, where no base-style layers sit above the
-        // kataster block and the first runtime layer would otherwise be picked).
-        for (let i = lastMatchIdx + 1; i < styleKeys.length; i++) {
-            const key = styleKeys[i].toLowerCase()
-            if (!key.startsWith('vector-') && !key.startsWith('wms-')) return styleKeys[i]
-        }
         return undefined
     }
 
-    reposition(map: any | null, _belowLayerId: string | undefined): void {
-        if (!this.sortable || !map?.style?._layers) return
-        this._anchorId = this.getFloorAnchor(map)
-    }
+    reposition(_map: any | null, _belowLayerId: string | undefined): void {}
 
-    setEmphasis(map: any | null, emphasized: boolean): void {
-        if (!map?.style?._layers) return
-        for (const id in map.style._layers) {
-            if (!id || ALWAYS_OFF.includes(id)) continue
-            if (!this.condition(id.toLowerCase())) continue
-            const type = map.style._layers[id]?.type
-            const building = isBuildingLayer(id)
-            if (type === 'fill') {
-                this._ghostProp(map, id, 'fill-color', emphasized, building ? GHOST_BUILDING_FILL_COLOR : GHOST_FILL_COLOR)
-                this._ghostProp(map, id, 'fill-opacity', emphasized, building ? GHOST_BUILDING_FILL_OPACITY : GHOST_FILL_OPACITY)
-                this._ghostProp(map, id, 'fill-outline-color', emphasized, GHOST_LINE_COLOR)
-            } else if (type === 'line') {
-                this._ghostProp(map, id, 'line-color', emphasized, GHOST_LINE_COLOR)
-            } else if (type === 'symbol') {
-                this._ghostProp(map, id, 'text-opacity', emphasized, GHOST_TEXT_OPACITY)
-            }
-        }
-    }
+    setEmphasis(_map: any | null, _emphasized: boolean): void {}
 
     getExtentCamera(_map: any | null): ExtentCamera | null {
         return null
@@ -469,23 +400,8 @@ export class StaticLayer implements Layer {
         return false
     }
 
-    private _ghostProp(map: any, layerId: string, prop: string, emphasized: boolean, ghostValue: any): void {
-        const key = `${layerId}::${prop}`
-        if (emphasized) {
-            // Nothing to restore if we never ghosted this layer.
-            if (!this._origPaint.has(key)) return
-            map.setPaintProperty(layerId, prop, this._origPaint.get(key))
-        } else {
-            if (!this._origPaint.has(key)) {
-                this._origPaint.set(key, map.getPaintProperty(layerId, prop))
-            }
-            map.setPaintProperty(layerId, prop, ghostValue)
-        }
-    }
-
     private _applyVisibility(map: any | null, visible: boolean): void {
         for (const elem in map?.style?._layers) {
-            if (!elem || ALWAYS_OFF.includes(elem)) continue
             if (this.condition(elem.toLowerCase())) {
                 map?.setLayoutProperty(elem, 'visibility', visible ? 'visible' : 'none')
             }
