@@ -61,8 +61,7 @@ test('loads the map layers without the Mapbox style and the OSM server', async (
 
     await page.waitForLoadState('networkidle')
 
-    // The sprite of the area patterns is still hosted by Mapbox under the id of the former style
-    const forbidden = /\/styles\/v1\/(?![^?]*\/sprite)|mapbox\.mapbox-streets|vector\.openstreetmap\.org|dortmund1826\.de/
+    const forbidden = /\/styles\/v1\/|mapbox\.mapbox-streets|vector\.openstreetmap\.org|dortmund1826\.de/
     expect(requests.filter(url => forbidden.test(url))).toEqual([])
 })
 

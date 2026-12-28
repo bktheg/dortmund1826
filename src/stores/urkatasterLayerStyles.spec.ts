@@ -26,10 +26,10 @@ describe('urkatasterLayerStyles', () => {
         expect(b[b.length - 1].id).toBe('Kataster-Kulturarten')
     })
 
-    it('empty map style has no layers or sources but keeps sprite and glyphs', () => {
+    it('empty map style has no layers or sources but keeps only the glyphs', () => {
         const style = getEmptyMapStyle()
         expect(style).toMatchObject({ version: 8, sources: {}, layers: [] })
-        expect(style.sprite).toBe(styles.sprite)
+        expect(style.sprite).toBeUndefined()
         expect(style.glyphs).toBe(styles.glyphs)
     })
 

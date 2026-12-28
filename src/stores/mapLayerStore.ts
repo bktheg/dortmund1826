@@ -4,6 +4,7 @@ import { createOsmLayer } from '@/utils/osmBaseMap'
 import type { Layer, ClickRoute, HoverDescriptor } from '@/models/mapLayer'
 import { getDo1914LayerDefinitions } from '@/stores/do1914LayerStyles'
 import { URKATASTER_LAYER_ID, getUrkatasterLayerDefinitions, setUrkatasterOwnerMode } from '@/stores/urkatasterLayerStyles'
+import { getUrkatasterPatternImages } from '@/stores/urkatasterPatternImages'
 import { getDo1610LayerDefinitions, getDo1610HatchImages } from '@/stores/do1610LayerStyles'
 import { buildGebaeudefHighlightFilter } from '@/utils/hoverUtils'
 import { addrPropertyToParam, encodeAddressParam } from '@/utils/buildingAddresses'
@@ -157,6 +158,8 @@ export const useMapLayerStore = defineStore('mapLayer', {
                 0, 24,
                 '',
                 getUrkatasterLayerDefinitions(),
+                undefined,
+                getUrkatasterPatternImages(),
             )
             layer.tileJsonDefinesSource = true
             layer.visible = true

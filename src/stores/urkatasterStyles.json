@@ -108,7 +108,6 @@
   "zoom": 13.72367139146945,
   "bearing": 0,
   "pitch": 0,
-  "sprite": "mapbox://sprites/bktheg/ckgxnl0qt2jmb19pgsoo0xqdp/64uvr0sdt1wpthptmojmiyi61",
   "glyphs": "mapbox://fonts/mapbox/{fontstack}/{range}.pbf",
   "layers": [
     {

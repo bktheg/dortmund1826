@@ -126,6 +126,13 @@ describe('VectorLayer', () => {
             expect(imgMap.addImage).toHaveBeenCalledWith('hatch-img', image)
         })
 
+        it('addToMap passes the pixel ratio of an image', () => {
+            hatchLayer.images['hatch-img'] = Object.assign(() => image, { pixelRatio: 2 })
+            const imgMap = { ...makeMockMap(), hasImage: vi.fn(() => false), addImage: vi.fn() }
+            hatchLayer.addToMap(imgMap)
+            expect(imgMap.addImage).toHaveBeenCalledWith('hatch-img', image, { pixelRatio: 2 })
+        })
+
         it('addToMap does not re-register an existing image', () => {
             const imgMap = { ...makeMockMap(), hasImage: vi.fn(() => true), addImage: vi.fn() }
             hatchLayer.addToMap(imgMap)

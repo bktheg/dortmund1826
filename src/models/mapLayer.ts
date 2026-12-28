@@ -173,6 +173,9 @@ export class WmsLayer implements Layer {
     }
 }
 
+/** Builds an image for the map; `pixelRatio` > 1 marks a high-resolution image. */
+export type PatternImage = (() => ImageData) & { pixelRatio?: number }
+
 export class VectorLayer implements Layer {
     public type: string = 'VectorLayer'
     public visible: boolean = false
@@ -201,7 +204,7 @@ export class VectorLayer implements Layer {
         public parentId?: string,
         // Images referenced by layer definitions (e.g. `fill-pattern`), built lazily so
         // canvas work only happens once the layer is actually added to a map.
-        public images: Record<string, () => ImageData> = {},
+        public images: Record<string, PatternImage> = {},
     ) {
         for (let i = 0; i < layerDefinitions.length; i++) {
             layerDefinitions[i].id = id + '-' + layerDefinitions[i].id + '-' + i
@@ -211,7 +214,10 @@ export class VectorLayer implements Layer {
 
     addToMap(map: any | null): void {
         for (const [name, createImage] of Object.entries(this.images)) {
-            if (!map?.hasImage(name)) map?.addImage(name, createImage())
+            if (map?.hasImage(name)) continue
+            const { pixelRatio } = createImage
+            if (pixelRatio) map?.addImage(name, createImage(), { pixelRatio })
+            else map?.addImage(name, createImage())
         }
         if (this.tileJsonDefinesSource) {
             map?.addSource(this.id, { type: 'vector', url: this.url })

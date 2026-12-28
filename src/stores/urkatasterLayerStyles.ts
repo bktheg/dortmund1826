@@ -11,11 +11,11 @@ export function getUrkatasterLayerDefinitions(): any[] {
 }
 
 /**
- * Map style without any layer or source: everything is added by the vector layers. Sprite and
- * glyphs are still needed for the area patterns and the fonts.
+ * Map style without any layer or source: everything is added by the vector layers. The glyphs are
+ * still needed for the fonts; the area patterns are registered by the layer (no sprite).
  */
 export function getEmptyMapStyle(): any {
-    return { version: 8, sprite: styles.sprite, glyphs: styles.glyphs, sources: {}, layers: [] }
+    return { version: 8, glyphs: styles.glyphs, sources: {}, layers: [] }
 }
 
 /** Namespaced id of a style layer of the given layer by its original name (e.g. `Kataster-Gebaeude`). */
