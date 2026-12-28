@@ -83,7 +83,7 @@ export function getDo1610LayerDefinitions(): any[] {
             layout: {
                 'text-field': ['get', 'name'],
                 'text-size': ['interpolate', ['linear'], ['zoom'], 15, 9, 22, 36],
-                'text-font': ['Open Sans Bold', 'Arial Unicode MS Regular'],
+                'text-font': ['Open Sans Bold'],
             },
             paint: {
                 'text-color': '#000000',

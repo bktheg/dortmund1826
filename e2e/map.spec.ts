@@ -61,8 +61,18 @@ test('loads the map layers without the Mapbox style and the OSM server', async (
 
     await page.waitForLoadState('networkidle')
 
-    const forbidden = /\/styles\/v1\/|mapbox\.mapbox-streets|vector\.openstreetmap\.org|dortmund1826\.de/
+    const forbidden = /\/styles\/v1\/|api\.mapbox\.com\/fonts|mapbox\.mapbox-streets|vector\.openstreetmap\.org|dortmund1826\.de/
     expect(requests.filter(url => forbidden.test(url))).toEqual([])
+})
+
+// The fixtures have no tiles, so the map itself never asks for glyphs here
+test('serves the fonts of the map labels from the own server', async ({ page }) => {
+    for (const font of ['Regular', 'Bold', 'Semibold']) {
+        const response = await page.request.get(`/fonts/Open%20Sans%20${font}/0-255.pbf`)
+        expect(response.ok()).toBe(true)
+        // the server answers unknown paths with index.html, so a 200 alone is not enough
+        expect(response.headers()['content-type']).not.toContain('text/html')
+    }
 })
 
 test('nav shows Schließen link on non-home routes', async ({ page }) => {

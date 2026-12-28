@@ -108,7 +108,6 @@
   "zoom": 13.72367139146945,
   "bearing": 0,
   "pitch": 0,
-  "glyphs": "mapbox://fonts/mapbox/{fontstack}/{range}.pbf",
   "layers": [
     {
       "minzoom": 15,
@@ -582,6 +581,7 @@
     {
       "minzoom": 16,
       "layout": {
+        "text-font": ["Open Sans Regular"],
         "text-field": [
           "concat",
           [
@@ -633,6 +633,7 @@
     },
     {
       "layout": {
+        "text-font": ["Open Sans Regular"],
         "text-field": [
           "to-string",
           [
@@ -679,8 +680,7 @@
           ]
         ],
         "text-font": [
-          "Open Sans Bold",
-          "Arial Unicode MS Regular"
+          "Open Sans Bold"
         ],
         "text-size": [
           "interpolate",
@@ -718,8 +718,7 @@
           ]
         ],
         "text-font": [
-          "Open Sans Bold",
-          "Arial Unicode MS Regular"
+          "Open Sans Bold"
         ],
         "text-size": [
           "interpolate",
@@ -759,6 +758,7 @@
     {
       "minzoom": 19,
       "layout": {
+        "text-font": ["Open Sans Regular"],
         "text-field": [
           "concat",
           [
@@ -845,6 +845,7 @@
           22,
           80
         ],
+        "text-font": ["Open Sans Regular"],
         "text-field": [
           "get",
           "name"
@@ -884,8 +885,7 @@
           ]
         ],
         "text-font": [
-          "Open Sans SemiBold",
-          "Arial Unicode MS Regular"
+          "Open Sans Semibold"
         ],
         "text-size": 25
       },
@@ -959,8 +959,7 @@
           200
         ],
         "text-font": [
-          "Open Sans SemiBold",
-          "Arial Unicode MS Regular"
+          "Open Sans Semibold"
         ],
         "symbol-placement": "line",
         "text-padding": 0,
@@ -1015,8 +1014,7 @@
           ]
         ],
         "text-font": [
-          "Open Sans SemiBold",
-          "Arial Unicode MS Regular"
+          "Open Sans Semibold"
         ],
         "text-size": 15
       },
@@ -1074,8 +1072,7 @@
           ]
         ],
         "text-font": [
-          "Open Sans SemiBold",
-          "Arial Unicode MS Regular"
+          "Open Sans Semibold"
         ],
         "text-size": 15
       },
@@ -1138,8 +1135,7 @@
           "name"
         ],
         "text-font": [
-          "Open Sans Bold",
-          "Arial Unicode MS Regular"
+          "Open Sans Bold"
         ],
         "text-allow-overlap": true
       },

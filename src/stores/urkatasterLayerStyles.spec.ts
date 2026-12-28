@@ -30,7 +30,7 @@ describe('urkatasterLayerStyles', () => {
         const style = getEmptyMapStyle()
         expect(style).toMatchObject({ version: 8, sources: {}, layers: [] })
         expect(style.sprite).toBeUndefined()
-        expect(style.glyphs).toBe(styles.glyphs)
+        expect(style.glyphs).toBe(window.location.origin + '/fonts/{fontstack}/{range}.pbf')
     })
 
     it('resolves namespaced ids by original name without matching longer names', () => {

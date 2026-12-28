@@ -7,6 +7,7 @@ export function getDo1914LayerDefinitions(): any[] {
             type: 'symbol',
             layout: {
                 'text-field': ['get', 'hnr'],
+                'text-font': ['Open Sans Regular'],
                 'text-size': ['interpolate', ['linear'], ['zoom'], 17, 8, 22, 20],
                 'text-rotate': ['get', 'rotlabel'],
                 'text-allow-overlap': true,
@@ -24,6 +25,7 @@ export function getDo1914LayerDefinitions(): any[] {
             type: 'symbol',
             layout: {
                 'text-field': ['get', 'name'],
+                'text-font': ['Open Sans Regular'],
                 'text-size': ['interpolate', ['linear'], ['zoom'], 16, 16, 22, 46],
                 'symbol-placement': 'line',
                 'text-allow-overlap': true,
@@ -43,7 +45,7 @@ export function getDo1914LayerDefinitions(): any[] {
             layout: {
                 'text-field': ['get', 'name'],
                 'text-size': ['interpolate', ['linear'], ['zoom'], 15, 9, 22, 36],
-                'text-font': ['Open Sans Bold', 'Arial Unicode MS Regular'],
+                'text-font': ['Open Sans Bold'],
             },
             paint: {
                 'text-color': '#5d5d5d',

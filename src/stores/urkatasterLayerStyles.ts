@@ -11,11 +11,13 @@ export function getUrkatasterLayerDefinitions(): any[] {
 }
 
 /**
- * Map style without any layer or source: everything is added by the vector layers. The glyphs are
- * still needed for the fonts; the area patterns are registered by the layer (no sprite).
+ * Map style without any layer or source: everything is added by the vector layers. The glyphs of
+ * the labels are served from `public/fonts` (mapbox-gl needs an absolute URL); the area patterns
+ * are registered by the layer (no sprite).
  */
 export function getEmptyMapStyle(): any {
-    return { version: 8, glyphs: styles.glyphs, sources: {}, layers: [] }
+    const glyphs = window.location.origin + '/fonts/{fontstack}/{range}.pbf'
+    return { version: 8, glyphs, sources: {}, layers: [] }
 }
 
 /** Namespaced id of a style layer of the given layer by its original name (e.g. `Kataster-Gebaeude`). */

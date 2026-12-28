@@ -10,8 +10,8 @@ export function getOsmTileJsonUrl(): string {
     return url != null && url !== '' ? url : DEFAULT_OSM_TILEJSON_URL
 }
 
-const FONT_REGULAR = ['Open Sans Regular', 'Arial Unicode MS Regular']
-const FONT_BOLD = ['Open Sans Bold', 'Arial Unicode MS Regular']
+const FONT_REGULAR = ['Open Sans Regular']
+const FONT_BOLD = ['Open Sans Bold']
 
 const LABEL_NAME = ['coalesce', ['get', 'name_de'], ['get', 'name']]
 
